@@ -1,0 +1,54 @@
+import { useMemo } from 'react';
+import { useSavingsAccounts } from '@/features/savings/hooks/useSavingsAccounts';
+
+export function useDashboardOverview() {
+  const { data, isLoading, isError, error, refetch } = useSavingsAccounts();
+
+  const accounts = data?.data ?? [];
+
+  const overview = useMemo(() => {
+    const totalBalance = accounts.reduce(
+      (total, account) => total + Number(account.balance || 0),
+      0,
+    );
+
+    const activeAccounts = accounts.filter(
+      (account) => account.status === 'ACTIVE',
+    ).length;
+
+    const pausedAccounts = accounts.filter(
+      (account) => account.status === 'PAUSED',
+    ).length;
+
+    const frozenAccounts = accounts.filter(
+      (account) => account.status === 'FROZEN',
+    ).length;
+
+    const timeBasedAccounts = accounts.filter(
+      (account) => account.type === 'TIME_BASED',
+    ).length;
+
+    const targetBasedAccounts = accounts.filter(
+      (account) => account.type === 'TARGET_BASED',
+    ).length;
+
+    return {
+      totalBalance,
+      totalAccounts: accounts.length,
+      activeAccounts,
+      pausedAccounts,
+      frozenAccounts,
+      timeBasedAccounts,
+      targetBasedAccounts,
+      savingsAccounts: accounts,
+    };
+  }, [accounts]);
+
+  return {
+    ...overview,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  };
+}

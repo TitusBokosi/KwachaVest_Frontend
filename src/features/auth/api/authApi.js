@@ -1,0 +1,45 @@
+import apiClient from '@/lib/api-client';
+
+export const authApi = {
+  login: async (credentials) => {
+    const response = await apiClient.post('/auth/login', credentials);
+
+    return response.data;
+  },
+
+  register: async (userData) => {
+    const response = await apiClient.post('/users/register', userData);
+
+    return response.data;
+  },
+
+  forgotPassword: async (data) => {
+    const response = await apiClient.post('/auth/forgot-password', data);
+
+    return response.data;
+  },
+
+  resetPassword: async (data) => {
+    const response = await apiClient.post('/auth/reset-password', data);
+
+    return response.data;
+  },
+
+  logout: async () => {
+    const response = await apiClient.post('/auth/logout');
+
+    return response.data;
+  },
+
+  logoutAll: async () => {
+    const response = await apiClient.post('/auth/logout-all');
+
+    return response.data;
+  },
+
+  getSessions: async () => {
+    const response = await apiClient.get('/auth/sessions');
+
+    return response.data;
+  },
+};
