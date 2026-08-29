@@ -4,6 +4,7 @@ import { createBrowserRouter } from 'react-router-dom';
 
 import AppLayout from '@/layouts/AppLayout';
 import AuthLayout from '@/layouts/AuthLayout';
+import { Navigate } from 'react-router-dom';
 
 import ProtectedRoute from '@/routes/ProtectedRoute';
 import AdminRoute from '@/routes/AdminRoute';
@@ -65,6 +66,10 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
+          {
+            path: '/',
+            element: <Navigate to="/dashboard" replace />,
+          },
           {
             path: '/dashboard',
             element: <DashboardPage />,
