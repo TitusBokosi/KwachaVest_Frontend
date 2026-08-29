@@ -6,14 +6,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { savingsSchema } from '../schemas/savingsSchemas';
+import {
+  targetBasedSavingsSchema,
+  timeBasedSavingsSchema,
+} from '../schemas/savingsSchemas';
+
 import { useCreateSavings } from '../hooks/useCreateSavings';
 
 export function CreateSavingsForm({ type }) {
   const navigate = useNavigate();
 
+  const schema =
+    type === 'TARGET_BASED' ? targetBasedSavingsSchema : timeBasedSavingsSchema;
+
   const { register, handleSubmit, reset } = useForm({
-    resolver: zodResolver(savingsSchema),
+    resolver: zodResolver(schema),
+
     defaultValues: {
       name: '',
       target: undefined,
@@ -27,17 +35,26 @@ export function CreateSavingsForm({ type }) {
   const createSavings = useCreateSavings();
 
   const onSubmit = (formData) => {
-    const payload = {
-      ...formData,
-    };
+    const payload =
+      type === 'TARGET_BASED'
+        ? {
+            name: formData.name,
+            withdrawalPolicy: formData.withdrawalPolicy,
+            penaltyPercentage: formData.penaltyPercentage,
+            target: formData.target,
+          }
+        : {
+            name: formData.name,
+            withdrawalPolicy: formData.withdrawalPolicy,
+            penaltyPercentage: formData.penaltyPercentage,
+            startDate: formData.startDate,
+            maturityDate: formData.maturityDate,
+          };
 
-    // Remove fields that do not belong to the selected savings type
-    if (type === 'TIME_BASED') {
-      delete payload.target;
-    } else {
-      delete payload.maturityDate;
-      delete payload.startDate;
-    }
+    console.log('Creating savings:', {
+      type,
+      payload,
+    });
 
     createSavings.mutate(
       {
@@ -45,11 +62,8 @@ export function CreateSavingsForm({ type }) {
         data: payload,
       },
       {
-        onSuccess: (response) => {
-          console.log('Savings created:', response);
-
+        onSuccess: () => {
           reset();
-
           navigate('/dashboard/savings');
         },
 
@@ -99,17 +113,6 @@ export function CreateSavingsForm({ type }) {
           </div>
         </div>
       )}
-
-      <div className="space-y-2">
-        <Label>Penalty Percentage</Label>
-
-        <Input
-          type="number"
-          {...register('penaltyPercentage', {
-            valueAsNumber: true,
-          })}
-        />
-      </div>
 
       <div className="space-y-2">
         <Label>Withdrawal Policy</Label>

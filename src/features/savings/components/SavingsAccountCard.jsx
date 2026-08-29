@@ -7,31 +7,81 @@ import {
 } from '@/components/ui/card';
 
 import { SavingsStatusBadge } from './SavingsStatusBadge';
+import { Badge } from '@/components/ui/badge';
+import texture from '../../../features/dashboard/assets/texture.svg';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/constants/Routes';
 
 export function SavingsAccountCard({ account }) {
+  const navigate = useNavigate();
+  const getAccountStyles = (type) => {
+    if (type === 'TARGET_BASED') {
+      return {
+        card: 'bg-green-950 hover:bg-green-900',
+        muted: 'text-green-100/70',
+        badge: 'bg-amber-500 text-white hover:bg-amber-500',
+        texture: 'opacity-20',
+      };
+    }
+
+    return {
+      card: 'bg-blue-950 hover:bg-blue-900',
+      muted: 'text-blue-100/70',
+      badge: 'bg-amber-500 text-white hover:bg-amber-500',
+      texture: 'opacity-20',
+    };
+  };
+  const styles = getAccountStyles(account.type);
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>{account.name}</CardTitle>
+    <Card
+      key={account.id}
+      className={`@container/card group relative  cursor-pointer overflow-hidden border-none text-white transition-colors duration-200 ${styles.card}`}
+      onClick={() => navigate(ROUTES.SAVINGS_DETAIL(account.id))}
+    >
+      <img
+        src={texture}
+        alt=""
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${styles.texture}`}
+      />
 
-            <CardDescription>
-              {account.type === 'TARGET_BASED'
-                ? 'Target Savings'
-                : 'Time Based Savings'}
-            </CardDescription>
-          </div>
+      <div className="pointer-events-none absolute inset-0 bg-black/5" />
 
-          <SavingsStatusBadge status={account.status} />
-        </div>
-      </CardHeader>
+      <div className="relative z-10 py-4">
+        <CardHeader>
+          <CardTitle className="flex flex-col justify-between gap-4 text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+            <div className="flex justify-between gap-4">
+              <p className="text-md font-light">{account.name}</p>
 
-      <CardContent>
-        <p className="text-2xl font-semibold">
-          MK {Number(account.balance).toLocaleString()}
-        </p>
-      </CardContent>
+              <Badge className={styles.badge}>{account.withdrawalPolicy}</Badge>
+            </div>
+
+            <p className="mb-4">
+              MWK {Number(account.balance).toLocaleString()}
+            </p>
+          </CardTitle>
+        </CardHeader>
+
+        <CardContent>
+          {account.type === 'TARGET_BASED' ? (
+            <p className="text-lg font-bold">
+              Target:
+              <span className={`text-sm font-light ${styles.muted}`}>
+                {' MK'}
+                {account.targetBasedDetails?.target}
+              </span>
+            </p>
+          ) : (
+            <p className="text-lg font-bold">
+              Matures:
+              <span className={`text-sm font-light ${styles.muted}`}>
+                {' '}
+                {account.timeBasedDetails?.maturityDate.slice(0, 10)}
+              </span>
+            </p>
+          )}
+        </CardContent>
+      </div>
     </Card>
   );
 }

@@ -7,13 +7,16 @@ import ErrorBoundary from '@/components/common/ErrorBoundary.jsx';
 
 import './styles/globals.css';
 import './index.css';
+import { ThemeProvider } from './components/theme-provider.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <ErrorBoundary>
-      <Providers>
-        <App />
-      </Providers>
-    </ErrorBoundary>
+    <ThemeProvider>
+      <ErrorBoundary>
+        <Providers>
+          <App />
+        </Providers>
+      </ErrorBoundary>
+    </ThemeProvider>
   </React.StrictMode>,
 );

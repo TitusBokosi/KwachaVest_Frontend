@@ -59,13 +59,8 @@ export default function SavingsListPage() {
           </div>
 
           {accounts.length > 0 && (
-            <Button
-              asChild
-              className="w-full shrink-0 sm:w-auto"
-            >
-              <Link to={ROUTES.CREATE_SAVINGS}>
-                Create New Account
-              </Link>
+            <Button asChild className="w-full shrink-0 sm:w-auto">
+              <Link to={ROUTES.CREATE_SAVINGS}>Create New Account</Link>
             </Button>
           )}
         </div>
@@ -88,10 +83,7 @@ export default function SavingsListPage() {
                 title="No savings accounts yet"
                 description="Start saving by creating your first savings account."
                 action={
-                  <Button
-                    asChild
-                    className="w-full sm:w-auto"
-                  >
+                  <Button asChild className="w-full sm:w-auto">
                     <Link to={ROUTES.CREATE_SAVINGS}>
                       Create Your First Account
                     </Link>
@@ -100,7 +92,7 @@ export default function SavingsListPage() {
               />
             </div>
           ) : (
-            <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4  lg:grid-cols-2">
               {accounts.map((account) => (
                 <Link
                   key={account.id}

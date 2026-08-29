@@ -1,111 +1,79 @@
-'use client';
-
 import {
   Card,
   CardFooter,
   CardHeader,
   CardTitle,
   CardDescription,
+  CardContent,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import piggyBank from '@/features/dashboard/assets/piggyBank.jpeg';
 import { WalletIcon, PlusIcon } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/features/auth/stores/authStore';
+
 import { useDashboardOverview } from '@/features/dashboard/hooks/useDashboardOverview';
-import { ROUTES } from '@/constants/Routes';
+import { Button } from '@base-ui/react';
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
 
 export function SectionCards() {
-  const navigate = useNavigate();
-
   const { totalBalance, savingsAccounts, isLoading } = useDashboardOverview();
+  const user = useAuthStore((state) => state.user);
+  const name =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'User';
+
+  const greeting = getGreeting();
 
   if (isLoading) {
     return null;
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
-      {/* NO ACCOUNTS STATE */}
-      {savingsAccounts.length === 0 && (
-        <Card className="@container/card">
-          <CardHeader>
-            <CardDescription>Savings Account</CardDescription>
-
-            <CardTitle className="text-xl">
-              You don't have any savings accounts yet
-            </CardTitle>
-          </CardHeader>
-
-          <CardFooter>
-            <Button onClick={() => navigate(ROUTES.CREATE_SAVINGS)}>
-              <PlusIcon />
-              Create your first account
-            </Button>
-          </CardFooter>
-        </Card>
-      )}
-
-      {/* DASHBOARD CONTENT WHEN ACCOUNTS EXIST */}
+    <div className="">
       {savingsAccounts.length > 0 && (
         <>
-          {/* TOTAL BALANCE */}
-          <Card className="@container/card">
-            <CardHeader>
-              <CardDescription>Total Savings Balance</CardDescription>
+          <Card className="@container/card relative overflow-hidden border-0 text-gray-300">
+            <img
+              src={piggyBank}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
 
-              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                MWK {Number(totalBalance).toLocaleString()}
-              </CardTitle>
+            <div className="absolute inset-0 bg-gradient-to-r from-green-950 via-green-950/95 to-transparent" />
 
-              <Badge variant="outline">
-                <WalletIcon />
-                Savings
-              </Badge>
-            </CardHeader>
+            <div className="relative z-10 py-4 flex flex-col gap-4">
+              <CardHeader className="flex flex-col gap-4">
+                <p className="flex flex-col text-lg">
+                  {greeting}, <span className="font-bold">{name}</span>
+                </p>
+                <div className="p-4 gap-3 border-l-1 lg:border-1 w-full mx-4 lg:w-1/2 border-gray-300 flex flex-col lg:rounded-lg">
+                  <CardDescription className="text-gray-400">
+                    Total Savings Balance
+                  </CardDescription>
 
-            <CardFooter className="text-sm text-muted-foreground">
-              Across all your savings accounts
-            </CardFooter>
-          </Card>
+                  <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+                    MWK {Number(totalBalance).toLocaleString()}
+                  </CardTitle>
 
-          {/* SAVINGS ACCOUNTS */}
-          {savingsAccounts.map((account) => (
-            <Card
-              key={account.id}
-              className="@container/card cursor-pointer"
-              onClick={() => navigate(ROUTES.SAVINGS_DETAIL(account.id))}
-            >
-              <CardHeader>
-                <CardDescription>
-                  {account.type.replace('_', ' ')}
-                </CardDescription>
-
-                <CardTitle className="text-2xl font-semibold tabular-nums">
-                  MWK {Number(account.balance).toLocaleString()}
-                </CardTitle>
-
-                <Badge variant="outline">{account.status}</Badge>
-              </CardHeader>
-
-              <CardFooter className="flex-col items-start gap-1.5 text-sm">
-                <div className="font-medium">{account.name}</div>
-
-                <div className="text-muted-foreground">
-                  {account.withdrawalPolicy}
+                  <Badge
+                    variant="outline"
+                    className="border-primary-foreground/40 text-gray-300"
+                  >
+                    <WalletIcon />
+                    Savings
+                  </Badge>
+                  <p> Across all your savings accounts</p>
                 </div>
-              </CardFooter>
-            </Card>
-          ))}
-
-          {/* CREATE NEW ACCOUNT */}
-          <Card className="@container/card flex items-center justify-center">
-            <Button
-              variant="outline"
-              onClick={() => navigate(ROUTES.CREATE_SAVINGS)}
-            >
-              <PlusIcon />
-              Create New Account
-            </Button>
+              </CardHeader>
+              <Button className="bg-ring rounded-md  font-bold p-2 w-fit mx-4 mt-4">
+                Create a savings account
+              </Button>
+            </div>
           </Card>
         </>
       )}

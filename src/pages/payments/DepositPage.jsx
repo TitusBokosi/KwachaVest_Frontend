@@ -22,7 +22,8 @@ export default function DepositPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: accountResponse, isLoading: isLoadingAccount } = useSavingsAccount(id);
+  const { data: accountResponse, isLoading: isLoadingAccount } =
+    useSavingsAccount(id);
   const account = accountResponse?.data;
 
   const [transaction, setTransaction] = useState(null);
@@ -32,7 +33,7 @@ export default function DepositPage() {
   // Poll transaction status if we have a transaction ID and isPolling is true
   const { data: polledTxResponse } = usePaymentTransactionStatus(
     transaction?.id,
-    isPolling
+    isPolling,
   );
   const polledTx = polledTxResponse?.data ?? polledTxResponse;
 
@@ -76,9 +77,12 @@ export default function DepositPage() {
   if (!account) {
     return (
       <div className="text-center py-12">
-        <h2 className="text-2xl font-bold text-destructive">Account Not Found</h2>
+        <h2 className="text-2xl font-bold text-destructive">
+          Account Not Found
+        </h2>
         <p className="text-muted-foreground mt-2">
-          The requested savings account does not exist or you do not have permission to view it.
+          The requested savings account does not exist or you do not have
+          permission to view it.
         </p>
         <Button className="mt-4" onClick={() => navigate(ROUTES.SAVINGS)}>
           Back to Savings
@@ -104,7 +108,7 @@ export default function DepositPage() {
   // 1. Account Status Protection (Only allow deposit if ACTIVE)
   if (account.status !== 'ACTIVE' && !transaction) {
     return (
-      <div className="max-w-xl mx-auto space-y-6">
+      <div className=" mx-auto space-y-6">
         <Button
           variant="ghost"
           onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))}
@@ -117,15 +121,24 @@ export default function DepositPage() {
             <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <h2 className="text-xl font-bold text-destructive">Deposit Restricted</h2>
+            <h2 className="text-xl font-bold text-destructive">
+              Deposit Restricted
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Deposits are only allowed on ACTIVE savings accounts. This account is currently{' '}
-              <Badge variant="outline" className="capitalize text-destructive border-destructive">
+              Deposits are only allowed on ACTIVE savings accounts. This account
+              is currently{' '}
+              <Badge
+                variant="outline"
+                className="capitalize text-destructive border-destructive"
+              >
                 {account.status.toLowerCase()}
               </Badge>
               .
             </p>
-            <Button onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))} className="mt-2">
+            <Button
+              onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))}
+              className="mt-2"
+            >
               Back to Account
             </Button>
           </CardContent>
@@ -142,12 +155,18 @@ export default function DepositPage() {
           <div className="w-14 h-14 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto animate-pulse">
             <Clock className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">Processing Payment...</h2>
+          <h2 className="text-xl font-bold text-foreground">
+            Processing Payment...
+          </h2>
           <p className="text-sm text-muted-foreground leading-relaxed px-4">
-            Your payment is still processing. We'll notify you once it has been confirmed.
+            Your payment is still processing. We'll notify you once it has been
+            confirmed.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-            <Button onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))} className="w-full sm:w-auto">
+            <Button
+              onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))}
+              className="w-full sm:w-auto"
+            >
               View Account
             </Button>
             <Button
@@ -198,19 +217,28 @@ export default function DepositPage() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold text-foreground">Deposit Successful!</h2>
-            <p className="text-sm text-muted-foreground">Your transaction has been processed.</p>
+            <h2 className="text-2xl font-bold text-foreground">
+              Deposit Successful!
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Your transaction has been processed.
+            </p>
           </div>
 
           <div className="bg-background/80 border border-border p-4 rounded-xl space-y-3 text-sm text-left">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Account</span>
-              <span className="font-medium text-foreground">{account.name}</span>
+              <span className="font-medium text-foreground">
+                {account.name}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Amount Credited</span>
               <span className="font-bold text-emerald-600">
-                MWK {transaction.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                MWK{' '}
+                {transaction.amount.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                })}
               </span>
             </div>
             <div className="flex justify-between">
@@ -230,13 +258,18 @@ export default function DepositPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Button onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))} className="flex-1 font-semibold">
+            <Button
+              onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))}
+              className="flex-1 font-semibold"
+            >
               View Account
             </Button>
             {transaction.id && (
               <Button
                 variant="outline"
-                onClick={() => navigate(ROUTES.TRANSACTION_DETAIL(transaction.id))}
+                onClick={() =>
+                  navigate(ROUTES.TRANSACTION_DETAIL(transaction.id))
+                }
                 className="flex-1 font-semibold"
               >
                 View Transaction
@@ -257,10 +290,11 @@ export default function DepositPage() {
             <XCircle className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl font-bold text-destructive">Deposit Failed</h2>
+            <h2 className="text-xl font-bold text-destructive">
+              Deposit Failed
+            </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We couldn't process this deposit. Make sure your mobile money account has enough
-              funds and that you authorized the prompt.
+              We couldn't process this deposit. Please try again later.
             </p>
           </div>
 
@@ -268,7 +302,9 @@ export default function DepositPage() {
             <div className="bg-background/80 border border-border p-3.5 rounded-xl space-y-2 text-xs text-left font-mono">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Transaction ID:</span>
-                <span className="text-foreground truncate max-w-[200px]">{transaction.id}</span>
+                <span className="text-foreground truncate max-w-[200px]">
+                  {transaction.id}
+                </span>
               </div>
             </div>
           )}
@@ -292,7 +328,7 @@ export default function DepositPage() {
 
   // 6. Default Form State
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className=" lg:mx-auto space-y-6">
       <Button
         variant="ghost"
         onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))}
@@ -304,30 +340,22 @@ export default function DepositPage() {
       <Card>
         <CardHeader className="space-y-1">
           <div className="flex justify-between items-start">
-            <CardTitle className="text-2xl font-bold">Deposit Funds to {account.name}</CardTitle>
-         
+            <CardTitle className=" font-bold text-xl">
+              Deposit Funds to{' '}
+              <span className="underline-2 underline-white">
+                {account.name}
+              </span>
+            </CardTitle>
           </div>
-         
         </CardHeader>
 
         <CardContent className="space-y-6">
           {/* Account Context Card */}
-          <div className="grid grid-cols-2 gap-4 bg-muted/30 p-4 rounded-xl border border-border text-sm">
-            <div>
-              <span className="text-xs text-muted-foreground block">Account Balance</span>
-              <span className="font-bold text-lg text-foreground">
-                MK {Number(account.balance).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs text-muted-foreground block">Savings Type</span>
-              <span className="font-semibold text-foreground capitalize">
-                {account.type.replace('_', ' ').toLowerCase()}
-              </span>
-            </div>
-          </div>
 
-          <DepositForm savingsAccountId={id} onSuccess={handleDepositInitiated} />
+          <DepositForm
+            savingsAccountId={id}
+            onSuccess={handleDepositInitiated}
+          />
         </CardContent>
       </Card>
     </div>

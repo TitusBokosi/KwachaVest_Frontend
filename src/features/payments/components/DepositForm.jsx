@@ -38,7 +38,7 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
   useEffect(() => {
     if (selectedProvider && savedMethods.length > 0) {
       const verifiedMethod = savedMethods.find(
-        (m) => m.provider === selectedProvider && m.isVerified
+        (m) => m.provider === selectedProvider && m.isVerified,
       );
       if (verifiedMethod) {
         setValue('phoneNumber', verifiedMethod.phoneNumber);
@@ -61,7 +61,7 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
           const transaction = response?.data ?? response;
           onSuccess(transaction);
         },
-      }
+      },
     );
   };
 
@@ -76,11 +76,16 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
           id="amount"
           type="number"
           placeholder="e.g. 5000"
-          className={cn(errors.amount && 'border-destructive focus-visible:ring-destructive')}
+          className={cn(
+            errors.amount &&
+              'border-destructive focus-visible:ring-destructive',
+          )}
           {...register('amount', { valueAsNumber: true })}
         />
         {errors.amount && (
-          <p className="text-xs text-destructive mt-1">{errors.amount.message}</p>
+          <p className="text-xs text-destructive mt-1">
+            {errors.amount.message}
+          </p>
         )}
       </div>
 
@@ -90,12 +95,14 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
         <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
-            onClick={() => setValue('provider', 'TNM', { shouldValidate: true })}
+            onClick={() =>
+              setValue('provider', 'TNM', { shouldValidate: true })
+            }
             className={cn(
-              'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
+              'flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
               selectedProvider === 'TNM'
                 ? 'border-primary bg-primary/5 text-primary'
-                : 'border-border hover:border-muted-foreground/30'
+                : 'border-border hover:border-muted-foreground/30',
             )}
           >
             <div className="w-10 h-10 rounded-full bg-[#E51B24] text-white flex items-center justify-center font-bold text-xs">
@@ -106,29 +113,35 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
 
           <button
             type="button"
-            onClick={() => setValue('provider', 'AIRTEL', { shouldValidate: true })}
+            onClick={() =>
+              setValue('provider', 'AIRTEL', { shouldValidate: true })
+            }
             className={cn(
-              'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
+              'flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
               selectedProvider === 'AIRTEL'
                 ? 'border-primary bg-primary/5 text-primary'
-                : 'border-border hover:border-muted-foreground/30'
+                : 'border-border hover:border-muted-foreground/30',
             )}
           >
             <div className="w-10 h-10 rounded-full bg-[#FF0000] text-white flex items-center justify-center font-bold text-xs">
               Airtel
             </div>
-            <span className="font-semibold text-xs md:text-sm">Airtel Money</span>
+            <span className="font-semibold text-xs md:text-sm">
+              Airtel Money
+            </span>
           </button>
         </div>
         {errors.provider && (
-          <p className="text-xs text-destructive mt-1">{errors.provider.message}</p>
+          <p className="text-xs text-destructive mt-1">
+            {errors.provider.message}
+          </p>
         )}
       </div>
 
       {/* Phone Number */}
       <div className="space-y-2">
         <Label htmlFor="phoneNumber" className="text-sm font-semibold">
-          Mobile Money Phone Number
+          Phone Number
         </Label>
         <Input
           id="phoneNumber"
@@ -136,7 +149,8 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
           placeholder="e.g. +265888123456"
           disabled={!selectedProvider}
           className={cn(
-            errors.phoneNumber && 'border-destructive focus-visible:ring-destructive'
+            errors.phoneNumber &&
+              'border-destructive focus-visible:ring-destructive',
           )}
           {...register('phoneNumber')}
         />
@@ -144,7 +158,9 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
           Format: 9-15 digits, optional leading + (e.g. +265...)
         </p>
         {errors.phoneNumber && (
-          <p className="text-xs text-destructive mt-1">{errors.phoneNumber.message}</p>
+          <p className="text-xs text-destructive mt-1">
+            {errors.phoneNumber.message}
+          </p>
         )}
       </div>
 
