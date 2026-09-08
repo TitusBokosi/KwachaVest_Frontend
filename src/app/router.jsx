@@ -127,6 +127,28 @@ export const router = createBrowserRouter([
                 path: 'transactions/:id',
                 element: <TransactionDetailPage />,
               },
+              {
+                path: 'account',
+                element: <AccountLayout />,
+                children: [
+                  {
+                    index: true,
+                    element: <AccountIndexRedirect />,
+                  },
+                  {
+                    path: 'profile',
+                    element: <ProfilePage />,
+                  },
+                  {
+                    path: 'change-password',
+                    element: <ChangePasswordPage />,
+                  },
+                  {
+                    path: 'sessions',
+                    element: <SessionsPage />,
+                  },
+                ],
+              },
 
               {
                 element: <AdminRoute />,
@@ -152,29 +174,6 @@ export const router = createBrowserRouter([
                     element: <AdminSavingsDetailPage />,
                   },
                 ],
-              },
-            ],
-          },
-
-          {
-            path: '/account',
-            element: <AccountLayout />,
-            children: [
-              {
-                index: true,
-                element: <AccountIndexRedirect />,
-              },
-              {
-                path: 'profile',
-                element: <ProfilePage />,
-              },
-              {
-                path: 'change-password',
-                element: <ChangePasswordPage />,
-              },
-              {
-                path: 'sessions',
-                element: <SessionsPage />,
               },
             ],
           },

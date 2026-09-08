@@ -13,10 +13,10 @@ export const ROUTES = {
 
   SAVED_METHODS: '/dashboard/payments/saved-methods',
 
-  ACCOUNT: '/account',
-  ACCOUNT_PROFILE: '/account/profile',
-  ACCOUNT_CHANGE_PASSWORD: '/account/change-password',
-  ACCOUNT_SESSIONS: '/account/sessions',
+  ACCOUNT: '/dashboard/account',
+  ACCOUNT_PROFILE: '/dashboard/account/profile',
+  ACCOUNT_CHANGE_PASSWORD: '/dashboard/account/change-password',
+  ACCOUNT_SESSIONS: '/dashboard/account/sessions',
 
   // Admin routes
   ADMIN_DASHBOARD: '/dashboard/admin',

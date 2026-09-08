@@ -53,11 +53,6 @@ const navUser = [
     url: ROUTES.TRANSACTIONS,
     icon: <ArrowLeftRightIcon />,
   },
-  {
-    title: 'Saved Payment Methods',
-    url: ROUTES.SAVED_METHODS,
-    icon: <CreditCardIcon />,
-  },
 ];
 
 const navAdmin = [
@@ -106,7 +101,11 @@ function NavItem({ item }) {
       <SidebarMenuButton
         tooltip={item.title}
         render={
-          <NavLink to={item.url} end={item.end ?? false} onClick={handleClick} />
+          <NavLink
+            to={item.url}
+            end={item.end ?? false}
+            onClick={handleClick}
+          />
         }
       >
         {item.icon}
@@ -120,7 +119,8 @@ function NavItem({ item }) {
 export function AppSidebar({ ...props }) {
   const user = useAuthStore((state) => state.user);
   const isAdmin = user?.role === 'ADMIN';
-  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'User';
+  const name =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'User';
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
