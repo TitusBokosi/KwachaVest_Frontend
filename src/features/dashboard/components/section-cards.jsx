@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import piggyBank from '@/features/dashboard/assets/piggyBank.jpeg';
 import { WalletIcon, PlusIcon } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/stores/authStore';
+import { ROUTES } from '../../../constants/Routes';
+import { Link } from 'react-router-dom';
 
 import { useDashboardOverview } from '@/features/dashboard/hooks/useDashboardOverview';
 import { Button } from '@base-ui/react';
@@ -48,10 +50,10 @@ export function SectionCards() {
 
             <div className="relative z-10 py-4 flex flex-col gap-4">
               <CardHeader className="flex flex-col gap-4">
-                <p className="flex flex-col text-lg">
-                  {greeting}, <span className="font-bold">{name}</span>
+                <p className=" text-lg">
+                  {greeting}, <span className="font-bold text-xl">{name}</span>
                 </p>
-                <div className="p-4 gap-3 border-l-1 lg:border-1 w-full mx-4 lg:w-1/2 border-gray-300 flex flex-col lg:rounded-lg">
+                <div className="p-4 gap-3 border-l-1  w-full mx-4 lg:w-1/2 border-gray-300 flex flex-col ">
                   <CardDescription className="text-gray-400">
                     Total Savings Balance
                   </CardDescription>
@@ -60,19 +62,14 @@ export function SectionCards() {
                     MWK {Number(totalBalance).toLocaleString()}
                   </CardTitle>
 
-                  <Badge
-                    variant="outline"
-                    className="border-primary-foreground/40 text-gray-300"
-                  >
-                    <WalletIcon />
-                    Savings
-                  </Badge>
                   <p> Across all your savings accounts</p>
                 </div>
               </CardHeader>
-              <Button className="bg-ring rounded-md  font-bold p-2 w-fit mx-4 mt-4">
-                Create a savings account
-              </Button>
+              <Link to={ROUTES.CREATE_SAVINGS}>
+                <Button className="bg-ring rounded-md  font-bold p-2 w-fit mx-4 mt-4">
+                  Create a savings account
+                </Button>
+              </Link>
             </div>
           </Card>
         </>

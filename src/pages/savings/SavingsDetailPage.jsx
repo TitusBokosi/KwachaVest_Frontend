@@ -42,6 +42,12 @@ export default function SavingsDetailPage() {
 
   const target = account?.targetBasedDetails?.target;
   const maturityDate = account?.timeBasedDetails?.maturityDate;
+  const isTargetReached =
+    target !== undefined &&
+    target !== null &&
+    Number(account?.balance ?? 0) >= Number(target);
+  const isMaturityReached =
+    maturityDate && new Date(maturityDate).getTime() <= Date.now();
 
   useEffect(() => {
     if (!maturityDate) {
@@ -117,21 +123,34 @@ export default function SavingsDetailPage() {
 
           {target ? (
             <div className="flex mt-5 flex-col gap-2 justify-between">
-              <p>
-                Target: MK {Number(target).toLocaleString()}
-                {'  '}
-                <span className="text-ring">
-                  ({progress.toFixed(0)}% completed)
-                </span>
-              </p>
+              {isTargetReached ? (
+                <p className="font-semibold text-emerald-600">
+                  Congratulations, you made it to your target of MK{' '}
+                  {Number(target).toLocaleString()}.
+                </p>
+              ) : (
+                <p>
+                  Target: MK {Number(target).toLocaleString()}
+                  {'  '}
+                  <span className="text-ring">
+                    ({progress.toFixed(0)}% completed)
+                  </span>
+                </p>
+              )}
             </div>
           ) : (
             <div className="flex mt-2 flex-col gap-2">
-              {timeRemaining && (
-                <p className="font-semibold">
-                  {timeRemaining.days}d {timeRemaining.hours}h{' '}
-                  {timeRemaining.minutes}m {timeRemaining.seconds}s remaining
+              {isMaturityReached ? (
+                <p className="font-semibold text-emerald-600">
+                  Congratulations! you made it to your target date
                 </p>
+              ) : (
+                timeRemaining && (
+                  <p className="font-semibold">
+                    {timeRemaining.days}d {timeRemaining.hours}h{' '}
+                    {timeRemaining.minutes}m {timeRemaining.seconds}s remaining
+                  </p>
+                )
               )}
             </div>
           )}

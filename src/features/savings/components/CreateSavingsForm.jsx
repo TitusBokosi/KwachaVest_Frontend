@@ -403,7 +403,7 @@ export function CreateSavingsForm({ type: initialType = null }) {
 
                     <p className="text-sm text-muted-foreground">
                       {policy === 'FLEXIBLE'
-                        ? 'You can make withdrawals when needed.'
+                        ? 'You shall be charged with 15% everytime you make a withdraw before maturity'
                         : 'Withdrawals remain restricted until the target or maturity date is reached.'}
                     </p>
                   </button>

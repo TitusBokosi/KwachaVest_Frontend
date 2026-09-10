@@ -14,6 +14,15 @@ import { ROUTES } from '@/constants/Routes';
 
 export function SavingsAccountCard({ account }) {
   const navigate = useNavigate();
+  const isTargetReached =
+    account.type === 'TARGET_BASED' &&
+    account.targetBasedDetails?.target != null &&
+    Number(account.balance) >= Number(account.targetBasedDetails.target);
+  const isTimeReached =
+    account.type === 'TIME_BASED' &&
+    account.timeBasedDetails?.maturityDate &&
+    new Date(account.timeBasedDetails.maturityDate).getTime() <= Date.now();
+
   const getAccountStyles = (type) => {
     if (type === 'TARGET_BASED') {
       return {
@@ -64,12 +73,22 @@ export function SavingsAccountCard({ account }) {
 
         <CardContent>
           {account.type === 'TARGET_BASED' ? (
-            <p className="text-lg font-bold">
-              Target:
-              <span className={`text-sm font-light ${styles.muted}`}>
-                {' MK'}
-                {account.targetBasedDetails?.target}
-              </span>
+            isTargetReached ? (
+              <p className="text-sm font-semibold text-emerald-300">
+                Target reached
+              </p>
+            ) : (
+              <p className="text-lg font-bold">
+                Target:
+                <span className={`text-sm font-light ${styles.muted}`}>
+                  {' MK'}
+                  {account.targetBasedDetails?.target}
+                </span>
+              </p>
+            )
+          ) : isTimeReached ? (
+            <p className="text-sm font-semibold text-emerald-300">
+              Time reached
             </p>
           ) : (
             <p className="text-lg font-bold">

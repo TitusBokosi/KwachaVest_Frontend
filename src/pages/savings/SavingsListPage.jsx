@@ -65,16 +65,6 @@ export default function SavingsListPage() {
           )}
         </div>
 
-        {/* Filters */}
-        <div className="mt-6 w-full min-w-0 max-w-full">
-          <SavingsFilters
-            status={status}
-            type={type}
-            onStatusChange={setStatus}
-            onTypeChange={setType}
-          />
-        </div>
-
         {/* Accounts */}
         <div className="mt-6 w-full min-w-0 max-w-full">
           {accounts.length === 0 ? (
