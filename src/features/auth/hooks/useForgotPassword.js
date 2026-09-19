@@ -30,3 +30,12 @@ export function useResetPassword() {
     },
   });
 }
+
+export function useVerifyResetOtp() {
+  return useMutation({
+    mutationFn: authApi.verifyResetOtp,
+    onError: () => {
+      // Handled globally by api-client.js
+    },
+  });
+}

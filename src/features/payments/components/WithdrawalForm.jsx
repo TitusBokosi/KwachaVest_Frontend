@@ -23,6 +23,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import tnmLogo from '@/assets/tnm-logo-02.png';
+import airtelLogo from '@/assets/airtel-logo-icon.png';
 
 export function WithdrawalForm({ account, onSuccess }) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -36,23 +38,28 @@ export function WithdrawalForm({ account, onSuccess }) {
   const balance = Number(account?.balance || 0);
 
   const withdrawalSchema = z.object({
-    amount: z
-      .coerce
+    amount: z.coerce
       .number()
       .positive('Amount must be greater than 0')
       .max(
         balance,
-        `Amount cannot exceed current balance (MWK ${balance.toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })})`
+        `Amount cannot exceed current balance (MWK ${balance.toLocaleString(
+          undefined,
+          {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          },
+        )})`,
       ),
     provider: z.enum(['TNM', 'AIRTEL'], {
       errorMap: () => ({ message: 'Please select a provider' }),
     }),
     phoneNumber: z
       .string()
-      .regex(/^\+?[0-9]{9,15}$/, 'Phone number must be 9–15 digits, optional +'),
+      .regex(
+        /^\+?[0-9]{9,15}$/,
+        'Phone number must be 9–15 digits, optional +',
+      ),
   });
 
   const {
@@ -77,7 +84,7 @@ export function WithdrawalForm({ account, onSuccess }) {
   useEffect(() => {
     if (selectedProvider && savedMethods.length > 0) {
       const verifiedMethod = savedMethods.find(
-        (m) => m.provider === selectedProvider && m.isVerified
+        (m) => m.provider === selectedProvider && m.isVerified,
       );
       if (verifiedMethod) {
         setValue('phoneNumber', verifiedMethod.phoneNumber);
@@ -107,12 +114,14 @@ export function WithdrawalForm({ account, onSuccess }) {
           const transaction = response?.data ?? response;
           onSuccess(transaction);
         },
-      }
+      },
     );
   };
 
   // Calculate review details
-  const reviewDetails = pendingData ? calculateWithdrawal(pendingData.amount, account) : null;
+  const reviewDetails = pendingData
+    ? calculateWithdrawal(pendingData.amount, account)
+    : null;
 
   return (
     <>
@@ -126,11 +135,16 @@ export function WithdrawalForm({ account, onSuccess }) {
             id="amount"
             type="number"
             placeholder="e.g. 5000"
-            className={cn(errors.amount && 'border-destructive focus-visible:ring-destructive')}
+            className={cn(
+              errors.amount &&
+                'border-destructive focus-visible:ring-destructive',
+            )}
             {...register('amount', { valueAsNumber: true })}
           />
           {errors.amount && (
-            <p className="text-xs text-destructive mt-1">{errors.amount.message}</p>
+            <p className="text-xs text-destructive mt-1">
+              {errors.amount.message}
+            </p>
           )}
         </div>
 
@@ -143,38 +157,52 @@ export function WithdrawalForm({ account, onSuccess }) {
           <div className="grid grid-cols-2 gap-4">
             <button
               type="button"
-              onClick={() => setValue('provider', 'TNM', { shouldValidate: true })}
+              onClick={() =>
+                setValue('provider', 'TNM', { shouldValidate: true })
+              }
               className={cn(
-                'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
+                'flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
                 selectedProvider === 'TNM'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-border hover:border-muted-foreground/30'
+                  : 'border-border hover:border-muted-foreground/30',
               )}
             >
-              <div className="w-10 h-10 rounded-full bg-[#E51B24] text-white flex items-center justify-center font-bold text-xs">
-                TNM
-              </div>
-              <span className="font-semibold text-xs md:text-sm">TNM Mpamba</span>
+              <img
+                src={tnmLogo}
+                alt="TNM Mpamba"
+                className="h-10 w-10 object-contain"
+              />
+              <span className="font-semibold text-xs md:text-sm">
+                TNM Mpamba
+              </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setValue('provider', 'AIRTEL', { shouldValidate: true })}
+              onClick={() =>
+                setValue('provider', 'AIRTEL', { shouldValidate: true })
+              }
               className={cn(
-                'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
+                'flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
                 selectedProvider === 'AIRTEL'
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-border hover:border-muted-foreground/30'
+                  : 'border-border hover:border-muted-foreground/30',
               )}
             >
-              <div className="w-10 h-10 rounded-full bg-[#FF0000] text-white flex items-center justify-center font-bold text-xs">
-                Airtel
-              </div>
-              <span className="font-semibold text-xs md:text-sm">Airtel Money</span>
+              <img
+                src={airtelLogo}
+                alt="Airtel Money"
+                className="h-10 w-10 object-contain"
+              />
+              <span className="font-semibold text-xs md:text-sm">
+                Airtel Money
+              </span>
             </button>
           </div>
           {errors.provider && (
-            <p className="text-xs text-destructive mt-1">{errors.provider.message}</p>
+            <p className="text-xs text-destructive mt-1">
+              {errors.provider.message}
+            </p>
           )}
         </div>
 
@@ -189,7 +217,8 @@ export function WithdrawalForm({ account, onSuccess }) {
             placeholder="e.g. +265888123456"
             disabled={!selectedProvider}
             className={cn(
-              errors.phoneNumber && 'border-destructive focus-visible:ring-destructive'
+              errors.phoneNumber &&
+                'border-destructive focus-visible:ring-destructive',
             )}
             {...register('phoneNumber')}
           />
@@ -197,7 +226,9 @@ export function WithdrawalForm({ account, onSuccess }) {
             Format: 9-15 digits, optional leading + (e.g. +265...)
           </p>
           {errors.phoneNumber && (
-            <p className="text-xs text-destructive mt-1">{errors.phoneNumber.message}</p>
+            <p className="text-xs text-destructive mt-1">
+              {errors.phoneNumber.message}
+            </p>
           )}
         </div>
 
@@ -222,9 +253,13 @@ export function WithdrawalForm({ account, onSuccess }) {
       <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
         <AlertDialogContent className="sm:max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-bold">Review Withdrawal</AlertDialogTitle>
+            <AlertDialogTitle className="text-lg font-bold">
+              Review Withdrawal
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground">
-              Please double check the withdrawal details before confirming.
+              {reviewDetails?.isEarly && reviewDetails.penaltyPercentage > 0
+                ? 'Early withdrawal warning: a 15% fee will be deducted because the savings target or maturity date has not been reached.'
+                : 'Please double check the withdrawal details before confirming.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -243,7 +278,10 @@ export function WithdrawalForm({ account, onSuccess }) {
 
               {reviewDetails.isEarly && reviewDetails.penaltyPercentage > 0 && (
                 <div className="flex justify-between text-destructive font-medium">
-                  <span>Early Withdrawal Penalty ({reviewDetails.penaltyPercentage}%)</span>
+                  <span>
+                    Early Withdrawal Penalty ({reviewDetails.penaltyPercentage}
+                    %)
+                  </span>
                   <span>
                     - MWK{' '}
                     {reviewDetails.penaltyAmount.toLocaleString(undefined, {
@@ -257,13 +295,17 @@ export function WithdrawalForm({ account, onSuccess }) {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Payout Operator</span>
                 <span className="font-semibold">
-                  {pendingData?.provider === 'TNM' ? 'TNM Mpamba' : 'Airtel Money'}
+                  {pendingData?.provider === 'TNM'
+                    ? 'TNM Mpamba'
+                    : 'Airtel Money'}
                 </span>
               </div>
 
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Recipient Mobile</span>
-                <span className="font-semibold">{pendingData?.phoneNumber}</span>
+                <span className="font-semibold">
+                  {pendingData?.phoneNumber}
+                </span>
               </div>
 
               <div className="border-t pt-3 flex justify-between font-bold text-base text-primary">

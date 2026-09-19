@@ -1,5 +1,23 @@
 import { Card, CardContent } from '@/components/ui/card';
 
+export const EARLY_FLEXIBLE_WITHDRAWAL_PENALTY_PERCENTAGE = 15;
+
+export function isEarlyWithdrawal(account) {
+  if (account?.status === 'COMPLETED') {
+    return false;
+  }
+
+  if (account?.type === 'TIME_BASED' && account.timeBasedDetails) {
+    return new Date() < new Date(account.timeBasedDetails.maturityDate);
+  }
+
+  if (account?.type === 'TARGET_BASED' && account.targetBasedDetails) {
+    return Number(account.balance) < Number(account.targetBasedDetails.target);
+  }
+
+  return false;
+}
+
 export function calculateWithdrawal(amount, account) {
   if (!amount || isNaN(amount) || amount <= 0) {
     return {
@@ -12,18 +30,12 @@ export function calculateWithdrawal(amount, account) {
   }
 
   const requested = Number(amount);
-  const balance = Number(account?.balance || 0);
+  const isEarly = isEarlyWithdrawal(account);
 
-  let isEarly = false;
-  if (account?.withdrawalPolicy === 'LOCKED') {
-    if (account.type === 'TIME_BASED' && account.timeBasedDetails) {
-      isEarly = new Date() < new Date(account.timeBasedDetails.maturityDate);
-    } else if (account.type === 'TARGET_BASED' && account.targetBasedDetails) {
-      isEarly = balance < Number(account.targetBasedDetails.target);
-    }
-  }
-
-  const penaltyPercentage = isEarly ? Number(account.penaltyPercentage || 0) : 0;
+  const penaltyPercentage =
+    isEarly && account?.withdrawalPolicy === 'FLEXIBLE'
+      ? EARLY_FLEXIBLE_WITHDRAWAL_PENALTY_PERCENTAGE
+      : 0;
   const penaltyAmount = Math.round(requested * (penaltyPercentage / 100) * 100) / 100;
   const payoutAmount = Math.round((requested - penaltyAmount) * 100) / 100;
 
@@ -71,9 +83,9 @@ export function WithdrawalBreakdownPreview({ amount, account }) {
               </span>
             </div>
             <div className="text-xs text-destructive/80 bg-destructive/10 p-2.5 rounded">
-              This account is locked until its{' '}
-              {account.type === 'TIME_BASED' ? 'maturity date' : 'savings target'} is
-              met. An early withdrawal penalty applies.
+              You have not yet reached this account&apos;s{' '}
+              {account.type === 'TIME_BASED' ? 'maturity date' : 'savings target'}.
+              A 15% early-withdrawal fee will be deducted.
             </div>
           </>
         ) : null}

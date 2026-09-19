@@ -4,7 +4,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useSavingsAccount } from '@/features/savings/hooks/useSavingsAccount';
 import { usePaymentTransactionStatus } from '@/features/payments/hooks/usePaymentTransactionStatus';
 import { WithdrawalForm } from '@/features/payments/components/WithdrawalForm';
-import { calculateWithdrawal } from '@/features/payments/components/WithdrawalBreakdownPreview';
+import {
+  calculateWithdrawal,
+  isEarlyWithdrawal,
+} from '@/features/payments/components/WithdrawalBreakdownPreview';
 import { ROUTES } from '@/constants/Routes';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,6 +103,20 @@ export default function WithdrawPage() {
     setIsPolling(false);
   };
 
+  const earlyLockedWithdrawal =
+    !transaction &&
+    account.withdrawalPolicy === 'LOCKED' &&
+    isEarlyWithdrawal(account);
+
+  const lockedWithdrawalMessage =
+    account.type === 'TIME_BASED'
+      ? `This account can be withdrawn from on ${new Date(
+          account.timeBasedDetails.maturityDate,
+        ).toLocaleDateString()}.`
+      : `This account can be withdrawn from once its target of MWK ${Number(
+          account.targetBasedDetails.target,
+        ).toLocaleString()} has been reached.`;
+
   // Determine current display state
   const currentStatus = polledTx?.status ?? transaction?.status;
 
@@ -126,6 +143,34 @@ export default function WithdrawPage() {
                 : 'This savings account has already been cancelled. Withdrawals are not allowed.'}
             </p>
             <Button onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))} className="mt-2">
+              Back to Account
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Locked savings cannot be withdrawn until their date or target is met.
+  // The backend enforces this too, so a direct API request is also rejected.
+  if (earlyLockedWithdrawal) {
+    return (
+      <div className="max-w-xl mx-auto space-y-6">
+        <Button
+          variant="ghost"
+          onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))}
+          className="flex items-center gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Account
+        </Button>
+        <Card className="border-amber-500/30 bg-amber-500/5">
+          <CardContent className="pt-8 text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto">
+              <Clock className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl font-bold">Withdrawal not available yet</h2>
+            <p className="text-sm text-muted-foreground">{lockedWithdrawalMessage}</p>
+            <Button onClick={() => navigate(ROUTES.SAVINGS_DETAIL(id))}>
               Back to Account
             </Button>
           </CardContent>
@@ -374,8 +419,8 @@ export default function WithdrawPage() {
             <div>
               <span className="text-xs text-muted-foreground block">Withdrawal Policy</span>
               <span className="font-semibold text-foreground capitalize">
-                {account.withdrawalPolicy.toLowerCase()}{' '}
-                {account.penaltyPercentage > 0 && `(${account.penaltyPercentage}% penalty)`}
+                {account.withdrawalPolicy.toLowerCase()}
+                {account.withdrawalPolicy === 'FLEXIBLE' && ' (15% early-withdrawal fee)'}
               </span>
               {targetDetail && (
                 <span className="text-xs text-muted-foreground block mt-1">{targetDetail}</span>

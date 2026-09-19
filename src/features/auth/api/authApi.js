@@ -19,6 +19,12 @@ export const authApi = {
     return response.data;
   },
 
+  verifyResetOtp: async (data) => {
+    const response = await apiClient.post('/auth/verify-reset-otp', data);
+
+    return response.data;
+  },
+
   resetPassword: async (data) => {
     const response = await apiClient.post('/auth/reset-password', data);
 

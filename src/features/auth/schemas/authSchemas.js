@@ -19,16 +19,17 @@ export const registerSchema = z.object({
 });
 
 export const forgotPasswordSchema = z.object({
-  identifier: z.string().min(1, 'Email or phone is required'),
+  email: z.string().email('Enter a valid email address'),
+});
+
+export const verifyResetOtpSchema = z.object({
+  email: z.string().email('Enter a valid email address'),
+  otp: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your email'),
 });
 
 export const resetPasswordSchema = z
   .object({
-    identifier: z.string(),
-
-    otp: z.string().min(4, 'Invalid OTP'),
-
-    newPassword: z.string().min(6),
+    newPassword: z.string().min(8, 'Password must be at least 8 characters'),
 
     confirmNewPassword: z.string(),
   })

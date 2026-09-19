@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
+import tnmLogo from '@/assets/tnm-logo-02.png';
+import airtelLogo from '@/assets/airtel-logo-icon.png';
 
 export function DepositForm({ savingsAccountId, onSuccess }) {
   const { data: savedMethodsResponse, isLoading: isLoadingSaved } =
@@ -99,15 +101,17 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
               setValue('provider', 'TNM', { shouldValidate: true })
             }
             className={cn(
-              'flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
+              'flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
               selectedProvider === 'TNM'
                 ? 'border-primary bg-primary/5 text-primary'
                 : 'border-border hover:border-muted-foreground/30',
             )}
           >
-            <div className="w-10 h-10 rounded-full bg-[#E51B24] text-white flex items-center justify-center font-bold text-xs">
-              TNM
-            </div>
+            <img
+              src={tnmLogo}
+              alt="TNM Mpamba"
+              className="h-10 w-10 object-contain"
+            />
             <span className="font-semibold text-xs md:text-sm">TNM Mpamba</span>
           </button>
 
@@ -117,15 +121,17 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
               setValue('provider', 'AIRTEL', { shouldValidate: true })
             }
             className={cn(
-              'flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
+              'flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all text-center gap-2 cursor-pointer bg-card',
               selectedProvider === 'AIRTEL'
                 ? 'border-primary bg-primary/5 text-primary'
                 : 'border-border hover:border-muted-foreground/30',
             )}
           >
-            <div className="w-10 h-10 rounded-full bg-[#FF0000] text-white flex items-center justify-center font-bold text-xs">
-              Airtel
-            </div>
+            <img
+              src={airtelLogo}
+              alt="Airtel Money"
+              className="h-10 w-10 object-contain"
+            />
             <span className="font-semibold text-xs md:text-sm">
               Airtel Money
             </span>

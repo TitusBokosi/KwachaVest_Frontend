@@ -11,6 +11,8 @@ import AdminRoute from '@/routes/AdminRoute';
 
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
+import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
 
 import DashboardPage from '@/pages/dashboard/DashboardPage';
 import DashboardHomePage from '@/features/dashboard/DashboardHomePage';
@@ -53,6 +55,14 @@ export const router = createBrowserRouter([
       {
         path: '/auth/register',
         element: <RegisterPage />,
+      },
+      {
+        path: '/auth/forgot-password',
+        element: <ForgotPasswordPage />,
+      },
+      {
+        path: '/auth/reset-password',
+        element: <ResetPasswordPage />,
       },
     ],
   },

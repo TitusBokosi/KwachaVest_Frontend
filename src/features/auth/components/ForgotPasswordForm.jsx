@@ -18,9 +18,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { forgotPasswordSchema } from '@/features/auth/schemas/authSchemas';
 import { useForgotPassword } from '@/features/auth/hooks/useForgotPassword';
+import { Link, useNavigate } from 'react-router-dom';
 
 export function ForgotPasswordForm({ className, ...props }) {
   const forgotPasswordMutation = useForgotPassword();
+  const navigate = useNavigate();
 
   const {
     register,
@@ -29,12 +31,13 @@ export function ForgotPasswordForm({ className, ...props }) {
   } = useForm({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: {
-      identifier: '',
+      email: '',
     },
   });
 
-  const onSubmit = (values) => {
-    forgotPasswordMutation.mutate(values);
+  const onSubmit = async (values) => {
+    await forgotPasswordMutation.mutateAsync(values);
+    navigate(`/auth/reset-password?email=${encodeURIComponent(values.email)}`);
   };
 
   return (
@@ -44,7 +47,7 @@ export function ForgotPasswordForm({ className, ...props }) {
           <CardTitle>Forgot Password</CardTitle>
 
           <CardDescription>
-            Enter your email or phone number to reset your password
+            Enter your email address and we will send you a six-digit reset code.
           </CardDescription>
         </CardHeader>
 
@@ -52,19 +55,26 @@ export function ForgotPasswordForm({ className, ...props }) {
           <form onSubmit={handleSubmit(onSubmit)}>
             <FieldGroup>
               <Field>
-                <FieldLabel>Email or Phone Number</FieldLabel>
+                <FieldLabel htmlFor="email">Email address</FieldLabel>
 
                 <Input
+                  id="email"
+                  type="email"
                   placeholder="example@email.com"
-                  {...register('identifier')}
+                  autoComplete="email"
+                  {...register('email')}
                 />
 
-                {errors.identifier && (
+                {errors.email && (
                   <p className="text-sm text-destructive">
-                    {errors.identifier.message}
+                    {errors.email.message}
                   </p>
                 )}
               </Field>
+
+              <p className="text-center text-sm text-muted-foreground">
+                Remembered it? <Link to="/auth/login" className="underline">Back to login</Link>
+              </p>
 
               <Field>
                 <Button
