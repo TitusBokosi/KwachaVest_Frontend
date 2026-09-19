@@ -45,7 +45,7 @@ export default function SavingsListPage() {
 
   return (
     <main className="w-full min-w-0 max-w-full overflow-x-hidden">
-      <div className="w-full min-w-0 max-w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <div className="w-full min-w-0 max-w-full  py-4  sm:py-6 ">
         {/* Header */}
         <div className="flex w-full min-w-0 max-w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1">

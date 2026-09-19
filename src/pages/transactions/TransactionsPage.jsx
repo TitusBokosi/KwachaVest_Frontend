@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom';
 import { ArrowDownLeft, ArrowUpRight, ReceiptText } from 'lucide-react';
 
@@ -17,12 +16,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 
 export default function TransactionsPage() {
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-  } = useTransactions();
+  const { data, isLoading, isError, error } = useTransactions();
 
   if (isLoading) {
     return (
@@ -34,7 +28,7 @@ export default function TransactionsPage() {
 
   if (isError) {
     return (
-      <div className="px-4 py-6 lg:px-6">
+      <div className=" py-6 ">
         <Card>
           <CardContent className="flex min-h-[250px] flex-col items-center justify-center gap-3 text-center">
             <ReceiptText className="size-10 text-muted-foreground" />
@@ -59,7 +53,7 @@ export default function TransactionsPage() {
 
   if (transactions.length === 0) {
     return (
-      <div className="px-4 py-6 lg:px-6">
+      <div className=" py-6 ">
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Transactions
@@ -75,9 +69,7 @@ export default function TransactionsPage() {
           description="Your savings transactions will appear here once you start using your accounts."
           action={
             <Button asChild>
-              <Link to="/dashboard/savings">
-                View Savings Accounts
-              </Link>
+              <Link to="/dashboard/savings">View Savings Accounts</Link>
             </Button>
           }
         />
@@ -86,7 +78,7 @@ export default function TransactionsPage() {
   }
 
   return (
-    <div className="w-full min-w-0 px-4 py-6 lg:px-6">
+    <div className="w-full min-w-0  py-6 ">
       {/* Header */}
       <div className="mb-6 flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
@@ -100,9 +92,7 @@ export default function TransactionsPage() {
         </div>
 
         <Button asChild variant="outline" className="w-full sm:w-auto">
-          <Link to="/dashboard/savings">
-            View Savings Accounts
-          </Link>
+          <Link to="/dashboard/savings">View Savings Accounts</Link>
         </Button>
       </div>
 
@@ -118,8 +108,7 @@ export default function TransactionsPage() {
         <CardContent className="p-0">
           <div className="divide-y">
             {transactions.map((transaction) => {
-              const isDeposit =
-                transaction.type === 'DEPOSIT';
+              const isDeposit = transaction.type === 'DEPOSIT';
 
               return (
                 <Link
@@ -163,10 +152,7 @@ export default function TransactionsPage() {
                           {Number(transaction.amount).toLocaleString()}
                         </p>
 
-                        <Badge
-                          variant="outline"
-                          className="mt-1"
-                        >
+                        <Badge variant="outline" className="mt-1">
                           {transaction.status}
                         </Badge>
                       </div>
@@ -176,9 +162,7 @@ export default function TransactionsPage() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-12 text-xs text-muted-foreground">
                       <span>
                         {transaction.createdAt
-                          ? new Date(
-                              transaction.createdAt,
-                            ).toLocaleDateString()
+                          ? new Date(transaction.createdAt).toLocaleDateString()
                           : 'Unknown date'}
                       </span>
 
@@ -198,4 +182,3 @@ export default function TransactionsPage() {
     </div>
   );
 }
-

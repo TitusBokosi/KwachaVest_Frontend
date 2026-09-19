@@ -1,14 +1,16 @@
+// savings.jsx
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useDashboardOverview } from '../hooks/useDashboardOverview';
 import { ROUTES } from '@/constants/Routes';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@base-ui/react';
+import { PlusIcon } from 'lucide-react';
 import texture from '../assets/texture.svg';
 
-export function Savings() {
+export function Savings({ isLoading, isError, savingsAccounts, onRetry }) {
   const navigate = useNavigate();
-  const { savingsAccounts, isLoading } = useDashboardOverview();
 
   const getAccountStyles = (type) => {
     if (type === 'TARGET_BASED') {
@@ -19,7 +21,6 @@ export function Savings() {
         texture: 'opacity-20',
       };
     }
-
     return {
       card: 'bg-blue-950 hover:bg-blue-900',
       muted: 'text-blue-100/70',
@@ -28,6 +29,10 @@ export function Savings() {
     };
   };
 
+  if (isError) {
+    return null;
+  }
+
   return (
     <div className="mt-10 flex flex-col gap-4">
       <h3 className="text-2xl font-bold">Your Accounts</h3>
@@ -35,16 +40,18 @@ export function Savings() {
       {isLoading ? (
         <LoadingSpinner />
       ) : !savingsAccounts?.length ? (
-        <div>No accounts</div>
+        <div className="rounded-xl border-2  border-border/70 bg-muted/10 px-4 py-5 text-sm text-muted-foreground">
+          No savings accounts yet. Start by creating your first one from the
+          overview above.
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {savingsAccounts.map((account) => {
             const styles = getAccountStyles(account.type);
-
             return (
               <Card
                 key={account.id}
-                className={`@container/card group relative  cursor-pointer overflow-hidden border-none text-white transition-colors duration-200 ${styles.card}`}
+                className={`@container/card group relative cursor-pointer overflow-hidden border-none text-white transition-colors duration-200 ${styles.card}`}
                 onClick={() => navigate(ROUTES.SAVINGS_DETAIL(account.id))}
               >
                 <img
@@ -53,26 +60,21 @@ export function Savings() {
                   aria-hidden="true"
                   className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${styles.texture}`}
                 />
-
                 <div className="pointer-events-none absolute inset-0 bg-black/5" />
-
                 <div className="relative z-10 py-4">
                   <CardHeader>
                     <CardTitle className="flex flex-col justify-between gap-4 text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
                       <div className="flex justify-between gap-4">
                         <p className="text-md font-light">{account.name}</p>
-
                         <Badge className={styles.badge}>
                           {account.withdrawalPolicy}
                         </Badge>
                       </div>
-
                       <p className="mb-4">
                         MWK {Number(account.balance).toLocaleString()}
                       </p>
                     </CardTitle>
                   </CardHeader>
-
                   <CardContent>
                     {account.type === 'TARGET_BASED' ? (
                       <p className="text-lg font-bold">

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +21,28 @@ const stepLabels = [
   'Confirm',
 ];
 
+const stepKeys = ['account-type', 'account-details', 'access-mode', 'review'];
+
+const sectionContent = {
+  'account-type': {
+    title: 'Choose your account type',
+    description: 'Pick the structure that fits how you want to save.',
+  },
+  'account-details': {
+    title: 'Add account details',
+    description: 'Fill in the information needed for this account.',
+  },
+  'access-mode': {
+    title: 'Choose access mode',
+    description:
+      'Decide whether this account can be accessed flexibly or must stay locked until maturity.',
+  },
+  review: {
+    title: 'Review and confirm',
+    description: 'Please confirm the details before creating your account.',
+  },
+};
+
 const initialFormState = {
   name: '',
   target: '',
@@ -31,14 +53,27 @@ const initialFormState = {
 
 export function CreateSavingsForm({ type: initialType = null }) {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const createSavings = useCreateSavings();
 
-  const [step, setStep] = useState(1);
+  const step = (() => {
+    const currentStepKey = searchParams.get('step');
+    const currentStepIndex = stepKeys.indexOf(currentStepKey);
+
+    return currentStepIndex === -1 ? 1 : currentStepIndex + 1;
+  })();
+
   const [selectedType, setSelectedType] = useState(
     initialType || 'TARGET_BASED',
   );
   const [formData, setFormData] = useState(initialFormState);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (!searchParams.get('step')) {
+      setSearchParams({ step: stepKeys[0] }, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const accountTypeLabel =
     selectedType === 'TIME_BASED'
@@ -47,6 +82,9 @@ export function CreateSavingsForm({ type: initialType = null }) {
 
   const canShowTargetFields = selectedType === 'TARGET_BASED';
   const canShowTimeFields = selectedType === 'TIME_BASED';
+
+  const currentSection =
+    sectionContent[stepKeys[step - 1]] || sectionContent.review;
 
   const summary = useMemo(() => {
     const formattedStartDate = formData.startDate
@@ -130,16 +168,21 @@ export function CreateSavingsForm({ type: initialType = null }) {
     return Object.keys(nextErrors).length === 0;
   };
 
+  const updateStep = (nextStep) => {
+    const boundedStep = Math.min(Math.max(nextStep, 1), stepLabels.length);
+    setSearchParams({ step: stepKeys[boundedStep - 1] }, { replace: false });
+  };
+
   const goToNextStep = () => {
     if (!validateStep()) {
       return;
     }
 
-    setStep((current) => Math.min(current + 1, 4));
+    updateStep(step + 1);
   };
 
   const goToPreviousStep = () => {
-    setStep((current) => Math.max(current - 1, 1));
+    updateStep(step - 1);
   };
 
   const handleCreateAccount = () => {
@@ -181,55 +224,19 @@ export function CreateSavingsForm({ type: initialType = null }) {
       <CardHeader className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <CardTitle className="text-2xl">Create a savings account</CardTitle>
-            <CardDescription>
-              Set up a new account in a few quick steps.
-            </CardDescription>
+            <CardTitle className="text-2xl">{currentSection.title}</CardTitle>
+            <CardDescription>{currentSection.description}</CardDescription>
           </div>
 
-          <div className="rounded-full border bg-muted px-2 w-fit py-1 text-xs font-medium text-muted-foreground">
-            Step {step} of {stepLabels.length}
+          <div className=" min-w-fit py-1 text-xs font-medium text-muted-foreground">
+            {step} of {stepLabels.length}
           </div>
-        </div>
-
-        <div className="grid grid-cols-4 gap-2 text-xs">
-          {stepLabels.map((label, index) => {
-            const stepNumber = index + 1;
-            const isActive = step === stepNumber;
-            const isComplete = step > stepNumber;
-
-            return (
-              <div
-                key={label}
-                className={[
-                  'rounded-md border px-2 py-2 text-center transition-colors',
-                  isActive && 'border-primary bg-primary/10 text-primary',
-                  isComplete &&
-                    'border-emerald-500/40 bg-emerald-500/10 text-emerald-700',
-                  !isActive &&
-                    !isComplete &&
-                    'border-border bg-background text-muted-foreground',
-                ].join(' ')}
-              >
-                {label}
-              </div>
-            );
-          })}
         </div>
       </CardHeader>
 
       <CardContent className="space-y-6">
         {step === 1 && (
           <div className="space-y-4">
-            <div>
-              <h3 className="text-lg font-semibold">
-                Choose your account type
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Pick the structure that fits how you want to save.
-              </p>
-            </div>
-
             <div className="grid gap-4 sm:grid-cols-2">
               {['TARGET_BASED', 'TIME_BASED'].map((type) => {
                 const isSelected = selectedType === type;
@@ -280,15 +287,6 @@ export function CreateSavingsForm({ type: initialType = null }) {
 
         {step === 2 && (
           <div className="space-y-4">
-            <div>
-              <h3 className="text-lg font-semibold">
-                Add {accountTypeLabel.toLowerCase()} details
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Fill in the information needed for this account.
-              </p>
-            </div>
-
             <div className="space-y-2">
               <Label htmlFor="name">Account name</Label>
               <Input
@@ -363,14 +361,6 @@ export function CreateSavingsForm({ type: initialType = null }) {
 
         {step === 3 && (
           <div className="space-y-4">
-            <div>
-              <h3 className="text-lg font-semibold">Choose access mode</h3>
-              <p className="text-sm text-muted-foreground">
-                Decide whether this account can be accessed flexibly or must
-                stay locked until maturity.
-              </p>
-            </div>
-
             <div className="grid gap-4 sm:grid-cols-2">
               {['FLEXIBLE', 'LOCKED'].map((policy) => {
                 const isSelected = formData.withdrawalPolicy === policy;
@@ -421,13 +411,6 @@ export function CreateSavingsForm({ type: initialType = null }) {
 
         {step === 4 && (
           <div className="space-y-4">
-            <div>
-              <h3 className="text-lg font-semibold">Review and confirm</h3>
-              <p className="text-sm text-muted-foreground">
-                Please confirm the details before creating your account.
-              </p>
-            </div>
-
             <div className="rounded-xl border bg-muted/30 p-4">
               <dl className="space-y-4">
                 <div className="flex justify-between gap-4">
