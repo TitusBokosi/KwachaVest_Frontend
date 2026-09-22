@@ -25,6 +25,12 @@ export const authApi = {
     return response.data;
   },
 
+  verifySignupOtp: async (data) => {
+    const response = await apiClient.post('/auth/verify-signup-otp', data);
+
+    return response.data;
+  },
+
   resetPassword: async (data) => {
     const response = await apiClient.post('/auth/reset-password', data);
 

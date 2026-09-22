@@ -8,20 +8,30 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { registerSchema } from '@/features/auth/schemas/authSchemas';
-import { useRegister } from '@/features/auth/hooks/useRegister';
+import {
+  registerSchema,
+  verifySignupOtpSchema,
+} from '@/features/auth/schemas/authSchemas';
+import {
+  useRegister,
+  useVerifySignupOtp,
+} from '@/features/auth/hooks/useRegister';
 
 export function SignupForm({ className, ...props }) {
-  const registerMutation = useRegister();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [verificationEmail, setVerificationEmail] = useState(
+    () => searchParams.get('email') || '',
+  );
+  const registerMutation = useRegister(setVerificationEmail);
+  const verifyMutation = useVerifySignupOtp();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
+  const signupForm = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       firstName: '',
@@ -32,17 +42,123 @@ export function SignupForm({ className, ...props }) {
     },
   });
 
-  const onSubmit = (values) => {
-    registerMutation.mutate(values);
+  const otpForm = useForm({
+    resolver: zodResolver(verifySignupOtpSchema),
+    defaultValues: {
+      email: verificationEmail,
+      otp: '',
+    },
+  });
+
+  const signupErrors = signupForm.formState.errors;
+  const otpErrors = otpForm.formState.errors;
+
+  const onSignupSubmit = async (values) => {
+    try {
+      await registerMutation.mutateAsync(values);
+    } catch (error) {
+      signupForm.setError('root', {
+        message:
+          error.response?.data?.message ||
+          'Unable to create your account. Please try again.',
+      });
+    }
   };
+
+  const onOtpSubmit = async (values) => {
+    try {
+      const response = await verifyMutation.mutateAsync({
+        ...values,
+        email: verificationEmail,
+      });
+      if (response?.message) {
+        navigate('/auth/login', { replace: true });
+      }
+    } catch (error) {
+      otpForm.setError('root', {
+        message:
+          error.response?.data?.message ||
+          'Unable to verify your email. Please try again.',
+      });
+    }
+  };
+
+  if (verificationEmail) {
+    return (
+      <form
+        className={cn('flex flex-col gap-6', className)}
+        onSubmit={otpForm.handleSubmit(onOtpSubmit)}
+        {...props}
+      >
+        <FieldGroup>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <h1 className="text-2xl font-bold">Verify your email</h1>
+            <p className="text-sm text-balance text-muted-foreground">
+              We sent a 6-digit verification code to {verificationEmail}
+            </p>
+          </div>
+
+          <Field>
+            <FieldLabel htmlFor="verify-email">Email</FieldLabel>
+            <Input
+              id="verify-email"
+              type="email"
+              value={verificationEmail}
+              readOnly
+              className="bg-background"
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="otp">Verification code</FieldLabel>
+            <Input
+              id="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="123456"
+              className="bg-background"
+              {...otpForm.register('otp')}
+            />
+            {otpErrors.otp && (
+              <p className="text-sm text-destructive">
+                {otpErrors.otp.message}
+              </p>
+            )}
+            {otpErrors.root && (
+              <p className="text-sm text-destructive">{otpErrors.root.message}</p>
+            )}
+          </Field>
+
+          <Field>
+            <Button type="submit" disabled={verifyMutation.isPending}>
+              {verifyMutation.isPending ? 'Verifying...' : 'Verify email'}
+            </Button>
+          </Field>
+
+          <FieldDescription className="text-center">
+            Already have an account?{' '}
+            <a href="/auth/login" className="underline">
+              Sign in
+            </a>
+          </FieldDescription>
+        </FieldGroup>
+      </form>
+    );
+  }
 
   return (
     <form
       className={cn('flex flex-col gap-6', className)}
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={signupForm.handleSubmit(onSignupSubmit)}
       {...props}
     >
       <FieldGroup>
+        {signupErrors.root && (
+          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {signupErrors.root.message}
+          </p>
+        )}
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">Create your account</h1>
 
@@ -58,12 +174,12 @@ export function SignupForm({ className, ...props }) {
             id="firstName"
             placeholder="John"
             className="bg-background"
-            {...register('firstName')}
+            {...signupForm.register('firstName')}
           />
 
-          {errors.firstName && (
+          {signupErrors.firstName && (
             <p className="text-sm text-destructive">
-              {errors.firstName.message}
+              {signupErrors.firstName.message}
             </p>
           )}
         </Field>
@@ -75,12 +191,12 @@ export function SignupForm({ className, ...props }) {
             id="lastName"
             placeholder="Doe"
             className="bg-background"
-            {...register('lastName')}
+            {...signupForm.register('lastName')}
           />
 
-          {errors.lastName && (
+          {signupErrors.lastName && (
             <p className="text-sm text-destructive">
-              {errors.lastName.message}
+              {signupErrors.lastName.message}
             </p>
           )}
         </Field>
@@ -93,15 +209,17 @@ export function SignupForm({ className, ...props }) {
             type="email"
             placeholder="m@example.com"
             className="bg-background"
-            {...register('email')}
+            {...signupForm.register('email')}
           />
 
           <FieldDescription>
             We&apos;ll use this to contact you.
           </FieldDescription>
 
-          {errors.email && (
-            <p className="text-sm text-destructive">{errors.email.message}</p>
+          {signupErrors.email && (
+            <p className="text-sm text-destructive">
+              {signupErrors.email.message}
+            </p>
           )}
         </Field>
 
@@ -112,12 +230,12 @@ export function SignupForm({ className, ...props }) {
             id="phoneNumber"
             placeholder="099xxxxxxx"
             className="bg-background"
-            {...register('phoneNumber')}
+            {...signupForm.register('phoneNumber')}
           />
 
-          {errors.phoneNumber && (
+          {signupErrors.phoneNumber && (
             <p className="text-sm text-destructive">
-              {errors.phoneNumber.message}
+              {signupErrors.phoneNumber.message}
             </p>
           )}
         </Field>
@@ -129,16 +247,16 @@ export function SignupForm({ className, ...props }) {
             id="password"
             type="password"
             className="bg-background"
-            {...register('password')}
+            {...signupForm.register('password')}
           />
 
           <FieldDescription>
-            Must be at least 6 characters long.
+            Must be at least 8 characters long.
           </FieldDescription>
 
-          {errors.password && (
+          {signupErrors.password && (
             <p className="text-sm text-destructive">
-              {errors.password.message}
+              {signupErrors.password.message}
             </p>
           )}
         </Field>
@@ -150,12 +268,12 @@ export function SignupForm({ className, ...props }) {
             id="confirmPassword"
             type="password"
             className="bg-background"
-            {...register('confirmPassword')}
+            {...signupForm.register('confirmPassword')}
           />
 
-          {errors.confirmPassword && (
+          {signupErrors.confirmPassword && (
             <p className="text-sm text-destructive">
-              {errors.confirmPassword.message}
+              {signupErrors.confirmPassword.message}
             </p>
           )}
         </Field>

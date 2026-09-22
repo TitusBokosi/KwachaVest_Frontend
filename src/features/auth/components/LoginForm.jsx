@@ -31,6 +31,7 @@ export function LoginForm({ className, ...props }) {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -41,8 +42,35 @@ export function LoginForm({ className, ...props }) {
   });
 
   const onSubmit = async (values) => {
-    await loginMutation.mutateAsync(values);
-    navigate('/dashboard');
+    try {
+      await loginMutation.mutateAsync(values);
+      navigate('/dashboard');
+    } catch (error) {
+      const response = error.response?.data;
+
+      if (response?.code === 'EMAIL_UNVERIFIED') {
+        const email = response.details?.email;
+        navigate(
+          `/auth/register?verify=1${email ? `&email=${encodeURIComponent(email)}` : ''}`,
+          { replace: true },
+        );
+        return;
+      }
+
+      if (response?.code === 'INVALID_IDENTIFIER') {
+        setError('identifier', { message: response.message });
+        return;
+      }
+
+      if (response?.code === 'INVALID_PASSWORD') {
+        setError('password', { message: response.message });
+        return;
+      }
+
+      setError('root', {
+        message: response?.message || 'Unable to sign in. Please try again.',
+      });
+    }
   };
 
   return (
@@ -63,8 +91,19 @@ export function LoginForm({ className, ...props }) {
             </p>
           )}
 
+          {errors.root && (
+            <p className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {errors.root.message}
+            </p>
+          )}
+
           <form onSubmit={handleSubmit(onSubmit)}>
             <FieldGroup>
+              {errors.identifier && (
+                <p className="text-sm text-destructive">
+                  {errors.identifier.message}
+                </p>
+              )}
               <Field>
                 <FieldLabel htmlFor="identifier">
                   Email or Phone Number
@@ -76,13 +115,13 @@ export function LoginForm({ className, ...props }) {
                   {...register('identifier')}
                 />
 
-                {errors.identifier && (
-                  <p className="text-sm text-destructive">
-                    {errors.identifier.message}
-                  </p>
-                )}
               </Field>
 
+              {errors.password && (
+                <p className="text-sm text-destructive">
+                  {errors.password.message}
+                </p>
+              )}
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
@@ -101,11 +140,6 @@ export function LoginForm({ className, ...props }) {
                   {...register('password')}
                 />
 
-                {errors.password && (
-                  <p className="text-sm text-destructive">
-                    {errors.password.message}
-                  </p>
-                )}
               </Field>
 
               <Field>

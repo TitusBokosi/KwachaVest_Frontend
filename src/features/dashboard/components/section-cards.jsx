@@ -70,14 +70,14 @@ export function SectionCards({
             </p>
 
             {hasAccounts ? (
-              <div className="p-4 gap-3 border-l-1 w-full mx-4 lg:w-1/2 border-gray-300 flex flex-col">
+              <div className="p-4 gap-3 border-l-1 w-full   border-gray-300 flex flex-col">
                 <CardDescription className="text-gray-400">
                   Total Savings Balance
                 </CardDescription>
                 <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
                   MWK {Number(totalBalance).toLocaleString()}
                 </CardTitle>
-                <p>Across all your savings accounts</p>
+                <p className="">Across all your savings accounts</p>
               </div>
             ) : (
               <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-6 text-center backdrop-blur-sm">

@@ -160,7 +160,7 @@ export default function SavingsDetailPage() {
               className="flex flex-col w-fit justify-center bg-card hover:bg-transparent text-primary  h-fit items-center border-0"
             >
               <div className="p-2 rounded-full bg-primary text-white hover:bg-primary/90">
-                <ArrowUpRight></ArrowUpRight>
+                <ArrowDownLeft></ArrowDownLeft>
               </div>
 
               <p>deposit</p>
@@ -172,7 +172,7 @@ export default function SavingsDetailPage() {
                 className="flex flex-col h-fit  w-fit justify-center text-primary bg-card items-center border-0 hover:bg-transparent"
               >
                 <div className="p-2 rounded-full bg-primary text-white hover:bg-primary/90">
-                  <ArrowDownLeft></ArrowDownLeft>
+                  <ArrowUpRight></ArrowUpRight>
                 </div>
                 <p>withdraw</p>
               </Button>
