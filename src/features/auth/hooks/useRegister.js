@@ -1,14 +1,20 @@
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { authApi } from '../api/authApi';
+import { authApi } from '@/features/auth/api/authApi';
 
 export function useRegister(onSuccessCallback) {
   return useMutation({
     mutationFn: authApi.register,
 
     onSuccess: (response) => {
-      toast.success(response?.data?.message || 'Verification code sent');
-      onSuccessCallback?.(response?.data?.email || '');
+      // Backend now returns quickly after creating DB row and scheduling
+      // the OTP send. Show a generating message and navigate the UI.
+      toast.success(
+        response?.message ||
+          response?.data?.message ||
+          'Generating verification code',
+      );
+      onSuccessCallback?.(response?.data?.email || response?.email || '');
     },
 
     onError: () => {},

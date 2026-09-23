@@ -13,6 +13,7 @@ import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
+import GeneratingOtpPage from '@/pages/auth/GeneratingOtpPage';
 
 import DashboardPage from '@/pages/dashboard/DashboardPage';
 import DashboardHomePage from '@/features/dashboard/DashboardHomePage';
@@ -55,6 +56,10 @@ export const router = createBrowserRouter([
       {
         path: '/auth/register',
         element: <RegisterPage />,
+      },
+      {
+        path: '/auth/generating-otp',
+        element: <GeneratingOtpPage />,
       },
       {
         path: '/auth/forgot-password',

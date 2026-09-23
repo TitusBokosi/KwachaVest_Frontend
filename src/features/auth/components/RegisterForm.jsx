@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -21,6 +21,8 @@ import {
   useRegister,
   useVerifySignupOtp,
 } from '@/features/auth/hooks/useRegister';
+import { authApi } from '@/features/auth/api/authApi';
+import { useMutation } from '@tanstack/react-query';
 
 export function SignupForm({ className, ...props }) {
   const navigate = useNavigate();
@@ -30,6 +32,26 @@ export function SignupForm({ className, ...props }) {
   );
   const registerMutation = useRegister(setVerificationEmail);
   const verifyMutation = useVerifySignupOtp();
+  const [resendAttempts, setResendAttempts] = useState(0);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const resendMutation = useMutation({
+    mutationFn: ({ email }) => authApi.resendSignupOtp(email),
+    onSuccess: () => {
+      setResendAttempts((a) => a + 1);
+      const next = Math.min(5 * Math.pow(2, resendAttempts), 300);
+      setResendCooldown(next);
+      const t = setInterval(
+        () => setResendCooldown((c) => Math.max(0, c - 1)),
+        1000,
+      );
+      setTimeout(() => clearInterval(t), (next + 1) * 1000);
+    },
+  });
+
+  useEffect(() => {
+    // keep otpForm email in sync if verificationEmail updated via query params
+    otpForm.setValue('email', verificationEmail);
+  }, [verificationEmail]);
 
   const signupForm = useForm({
     resolver: zodResolver(registerSchema),
@@ -55,7 +77,15 @@ export function SignupForm({ className, ...props }) {
 
   const onSignupSubmit = async (values) => {
     try {
-      await registerMutation.mutateAsync(values);
+      const response = await registerMutation.mutateAsync(values);
+      // Navigate to generating OTP page immediately after credentials accepted
+      if (response) {
+        navigate(
+          `/auth/generating-otp?email=${encodeURIComponent(values.email)}`,
+          { replace: true },
+        );
+        return;
+      }
     } catch (error) {
       signupForm.setError('root', {
         message:
@@ -126,7 +156,9 @@ export function SignupForm({ className, ...props }) {
               </p>
             )}
             {otpErrors.root && (
-              <p className="text-sm text-destructive">{otpErrors.root.message}</p>
+              <p className="text-sm text-destructive">
+                {otpErrors.root.message}
+              </p>
             )}
           </Field>
 
@@ -134,6 +166,32 @@ export function SignupForm({ className, ...props }) {
             <Button type="submit" disabled={verifyMutation.isPending}>
               {verifyMutation.isPending ? 'Verifying...' : 'Verify email'}
             </Button>
+            <div className="mt-2">
+              <Button
+                variant="outline"
+                type="button"
+                onClick={async () => {
+                  if (
+                    !verificationEmail ||
+                    resendMutation.isLoading ||
+                    resendCooldown > 0
+                  )
+                    return;
+                  try {
+                    await resendMutation.mutateAsync({
+                      email: verificationEmail,
+                    });
+                  } catch (err) {}
+                }}
+                disabled={resendMutation.isLoading || resendCooldown > 0}
+              >
+                {resendMutation.isLoading
+                  ? 'Resending...'
+                  : resendCooldown > 0
+                    ? `Resend in ${resendCooldown}s`
+                    : 'Resend code'}
+              </Button>
+            </div>
           </Field>
 
           <FieldDescription className="text-center">

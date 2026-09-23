@@ -26,3 +26,26 @@ export function useLogin() {
     },
   });
 }
+
+export function useGoogleLogin() {
+  const setAuth = useAuthStore((state) => state.setAuth);
+
+  return useMutation({
+    mutationFn: async (idToken) => authApi.googleLogin(idToken),
+
+    onSuccess: (response) => {
+      const { user, accessToken } = response.data;
+
+      setAuth({
+        user,
+        accessToken,
+      });
+
+      toast.success('Signed in with Google');
+    },
+
+    onError: () => {
+      // handled globally by api-client.js
+    },
+  });
+}
