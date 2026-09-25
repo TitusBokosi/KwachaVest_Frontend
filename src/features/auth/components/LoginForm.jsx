@@ -15,19 +15,15 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
-import { useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 
 import { loginSchema } from '@/features/auth/schemas/authSchemas';
-import { useGoogleLogin, useLogin } from '@/features/auth/hooks/useLogin';
-
-const GOOGLE_SCRIPT_ID = 'google-gsi-script';
+import { useLogin } from '@/features/auth/hooks/useLogin';
 
 export function LoginForm({ className, ...props }) {
   const loginMutation = useLogin();
-  const googleLoginMutation = useGoogleLogin();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('session') === 'expired';
@@ -76,76 +72,6 @@ export function LoginForm({ className, ...props }) {
         message: response?.message || 'Unable to sign in. Please try again.',
       });
     }
-  };
-
-  const handleGoogleCredentialResponse = useCallback(
-    async (response) => {
-      const { credential } = response || {};
-
-      if (!credential) {
-        setError('root', { message: 'Google sign-in was cancelled.' });
-        return;
-      }
-
-      try {
-        await googleLoginMutation.mutateAsync(credential);
-        navigate('/dashboard');
-      } catch (error) {
-        const responseData = error.response?.data;
-        setError('root', {
-          message:
-            responseData?.message || 'Google sign-in failed. Please try again.',
-        });
-      }
-    },
-    [googleLoginMutation, navigate, setError],
-  );
-
-  useEffect(() => {
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-
-    if (!clientId) {
-      return;
-    }
-
-    const existingScript = document.getElementById(GOOGLE_SCRIPT_ID);
-
-    if (window.google?.accounts?.id) {
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleGoogleCredentialResponse,
-      });
-      return;
-    }
-
-    if (existingScript) {
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.id = GOOGLE_SCRIPT_ID;
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    script.onload = () => {
-      window.google?.accounts?.id?.initialize({
-        client_id: clientId,
-        callback: handleGoogleCredentialResponse,
-      });
-    };
-
-    document.body.appendChild(script);
-  }, [handleGoogleCredentialResponse]);
-
-  const handleGoogleButtonClick = () => {
-    if (!window.google?.accounts?.id) {
-      setError('root', {
-        message: 'Google sign-in is not configured. Add VITE_GOOGLE_CLIENT_ID.',
-      });
-      return;
-    }
-
-    window.google.accounts.id.prompt();
   };
 
   return (
@@ -218,17 +144,6 @@ export function LoginForm({ className, ...props }) {
               <Field>
                 <Button type="submit" disabled={loginMutation.isPending}>
                   {loginMutation.isPending ? 'Logging in...' : 'Login'}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={handleGoogleButtonClick}
-                  disabled={googleLoginMutation.isPending}
-                >
-                  {googleLoginMutation.isPending
-                    ? 'Signing in with Google...'
-                    : 'Login with Google'}
                 </Button>
 
                 <FieldDescription className="text-center">

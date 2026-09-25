@@ -7,12 +7,6 @@ export const authApi = {
     return response.data;
   },
 
-  googleLogin: async (idToken) => {
-    const response = await apiClient.post('/auth/google', { idToken });
-
-    return response.data;
-  },
-
   register: async (userData) => {
     const response = await apiClient.post('/users/register', userData);
 
@@ -41,16 +35,6 @@ export const authApi = {
   verifySignupOtp: async (data) => {
     const response = await apiClient.post('/auth/verify-signup-otp', data);
 
-    return response.data;
-  },
-
-  googleLogin: async (idToken) => {
-    const response = await apiClient.post('/auth/google', { idToken });
-    return response.data;
-  },
-
-  resendSignupOtp: async (email) => {
-    const response = await apiClient.post('/auth/resend-signup-otp', { email });
     return response.data;
   },
 
