@@ -11,6 +11,7 @@ import {
 import { NavLink } from 'react-router-dom';
 
 import { cn } from '../../lib/utils';
+import Logo from '../common/Logo';
 
 const userLinks = [
   {
@@ -64,7 +65,7 @@ function Sidebar({ admin = false }) {
   return (
     <aside className="hidden md:flex w-64 flex-col border-r bg-background">
       <div className="h-16 flex items-center px-6 border-b">
-        <h1 className="text-xl font-bold">KwachaVest</h1>
+        <Logo className="h-8 w-auto" />
       </div>
 
       <nav className="flex-1 p-4 space-y-2">

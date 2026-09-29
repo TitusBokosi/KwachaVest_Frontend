@@ -25,7 +25,6 @@ import {
   CreditCardIcon,
   CircleHelpIcon,
   Settings2Icon,
-  CommandIcon,
   ShieldIcon,
   UsersIcon,
   FolderLockIcon,
@@ -34,6 +33,7 @@ import {
 
 import { useAuthStore } from '@/features/auth/stores/authStore';
 import { ROUTES } from '@/constants/Routes';
+import Logo from '@/components/common/Logo';
 
 // ----- nav items --------------------------------------------------------
 const navUser = [
@@ -132,8 +132,7 @@ export function AppSidebar({ ...props }) {
               className="data-[slot=sidebar-menu-button]:p-1.5!"
               render={<NavLink to={ROUTES.DASHBOARD} />}
             >
-              <CommandIcon className="size-5!" />
-              <span className="text-base font-semibold">KwachaVest</span>
+              <Logo className="size-5!" />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

@@ -3,32 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 
 import { useSavingsAccount } from '@/features/savings/hooks/useSavingsAccount';
 
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 import { SavingsStatusBadge } from '@/features/savings/components/SavingsStatusBadge';
 import { ROUTES } from '@/constants/Routes';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import {
-  ArrowDown,
-  ArrowDownLeft,
-  ArrowUp,
-  ArrowUpAzIcon,
-  ArrowUpFromLineIcon,
-  ArrowUpIcon,
-  ArrowUpLeftFromSquare,
-  ArrowUpRight,
-  ArrowUpRightFromSquare,
-  ArrowUpSquare,
-  BanknoteArrowDownIcon,
-  BanknoteArrowUpIcon,
-} from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
 export default function SavingsDetailPage() {
   const { id } = useParams();
@@ -159,11 +140,11 @@ export default function SavingsDetailPage() {
               onClick={() => navigate(ROUTES.DEPOSIT(id))}
               className="flex flex-col w-fit justify-center bg-card hover:bg-transparent text-primary  h-fit items-center border-0"
             >
-              <div className="p-2 rounded-full bg-primary text-white hover:bg-primary/90">
-                <ArrowDownLeft></ArrowDownLeft>
-              </div>
+              <div className=" rounded-full flex items-center justify-center gap-2 p-2 px-4 bg-primary text-white hover:bg-primary/90">
+                <ArrowDownLeft className="stroke-2"></ArrowDownLeft>
 
-              <p>deposit</p>
+                <p>Deposit</p>
+              </div>
             </Button>
 
             {account.status !== 'FROZEN' && (
@@ -171,10 +152,11 @@ export default function SavingsDetailPage() {
                 onClick={() => navigate(ROUTES.WITHDRAW(id))}
                 className="flex flex-col h-fit  w-fit justify-center text-primary bg-card items-center border-0 hover:bg-transparent"
               >
-                <div className="p-2 rounded-full bg-primary text-white hover:bg-primary/90">
-                  <ArrowUpRight></ArrowUpRight>
+                <div className="p-2 px-4 rounded-full flex gap-2 justify-center items-center  w-fit bg-primary text-white hover:bg-primary/90">
+                  <p>Withdraw</p>
+
+                  <ArrowUpRight className="stroke-2"></ArrowUpRight>
                 </div>
-                <p>withdraw</p>
               </Button>
             )}
           </div>
@@ -189,7 +171,7 @@ export default function SavingsDetailPage() {
         <CardContent>
           {account.transactions?.length ? (
             account.transactions.map((tx) => (
-              <div key={tx.id}>
+              <div key={tx.id} className="bg-secondary p-2 m-2 rounded-md">
                 {tx.type}- MK {tx.amount}
               </div>
             ))
