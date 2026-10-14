@@ -32,6 +32,12 @@ export const authApi = {
     return response.data;
   },
 
+  resendSignupOtp: async (email) => {
+    const response = await apiClient.post('/auth/resend-signup-otp', { email });
+
+    return response.data;
+  },
+
   verifySignupOtp: async (data) => {
     const response = await apiClient.post('/auth/verify-signup-otp', data);
 

@@ -18,7 +18,8 @@ export function handleSessionExpired() {
     queryClient.removeQueries();
   }
 
-  const loginPath = '/auth/login?session=expired';
+  const currentPath = `${window.location.pathname}${window.location.search}`;
+  const loginPath = `/auth/login?session=expired&redirect=${encodeURIComponent(currentPath)}`;
 
   if (window.location.pathname !== '/auth/login') {
     window.location.assign(loginPath);

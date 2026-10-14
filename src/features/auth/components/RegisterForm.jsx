@@ -22,6 +22,7 @@ import {
   useVerifySignupOtp,
 } from '@/features/auth/hooks/useRegister';
 import { authApi } from '@/features/auth/api/authApi';
+import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useMutation } from '@tanstack/react-query';
 
 export function SignupForm({ className, ...props }) {
@@ -101,6 +102,14 @@ export function SignupForm({ className, ...props }) {
         ...values,
         email: verificationEmail,
       });
+
+      const { accessToken, user } = response?.data ?? {};
+      if (accessToken && user) {
+        useAuthStore.getState().setAuth({ user, accessToken });
+        navigate('/dashboard', { replace: true });
+        return;
+      }
+
       if (response?.message) {
         navigate('/auth/login', { replace: true });
       }

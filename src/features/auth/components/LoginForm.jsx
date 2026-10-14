@@ -27,6 +27,7 @@ export function LoginForm({ className, ...props }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('session') === 'expired';
+  const returnTo = searchParams.get('redirect') || '/dashboard';
 
   const {
     register,
@@ -44,7 +45,7 @@ export function LoginForm({ className, ...props }) {
   const onSubmit = async (values) => {
     try {
       await loginMutation.mutateAsync(values);
-      navigate('/dashboard');
+      navigate(returnTo || '/dashboard', { replace: true });
     } catch (error) {
       const response = error.response?.data;
 

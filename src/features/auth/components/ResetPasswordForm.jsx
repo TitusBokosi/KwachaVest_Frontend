@@ -6,11 +6,23 @@ import { toast } from 'sonner';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { resetPasswordSchema, verifyResetOtpSchema } from '@/features/auth/schemas/authSchemas';
-import { useResetPassword, useVerifyResetOtp } from '@/features/auth/hooks/useForgotPassword';
+import {
+  resetPasswordSchema,
+  verifyResetOtpSchema,
+} from '@/features/auth/schemas/authSchemas';
+import {
+  useResetPassword,
+  useVerifyResetOtp,
+} from '@/features/auth/hooks/useForgotPassword';
 
 export function ResetPasswordForm({ className, ...props }) {
   const [searchParams] = useSearchParams();
@@ -30,7 +42,13 @@ export function ResetPasswordForm({ className, ...props }) {
 
   const verifyCode = async (values) => {
     const response = await verifyMutation.mutateAsync(values);
-    setResetToken(response.data.resetToken);
+    const token = response?.data?.resetToken;
+
+    if (!token) {
+      throw new Error('Reset token missing from server response');
+    }
+
+    setResetToken(token);
     toast.success('Code verified. Choose a new password.');
   };
 
@@ -46,7 +64,9 @@ export function ResetPasswordForm({ className, ...props }) {
     <div className={cn('flex flex-col gap-6', className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>{resetToken ? 'Create a new password' : 'Verify reset code'}</CardTitle>
+          <CardTitle>
+            {resetToken ? 'Create a new password' : 'Verify reset code'}
+          </CardTitle>
           <CardDescription>
             {resetToken
               ? 'Your new password will sign you out of every device.'
@@ -59,16 +79,43 @@ export function ResetPasswordForm({ className, ...props }) {
               <FieldGroup>
                 <Field>
                   <FieldLabel htmlFor="reset-email">Email address</FieldLabel>
-                  <Input id="reset-email" type="email" autoComplete="email" {...verifyForm.register('email')} />
-                  {verifyErrors.email && <p className="text-sm text-destructive">{verifyErrors.email.message}</p>}
+                  <Input
+                    id="reset-email"
+                    type="email"
+                    autoComplete="email"
+                    {...verifyForm.register('email')}
+                  />
+                  {verifyErrors.email && (
+                    <p className="text-sm text-destructive">
+                      {verifyErrors.email.message}
+                    </p>
+                  )}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="otp">Reset code</FieldLabel>
-                  <Input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" {...verifyForm.register('otp')} />
-                  {verifyErrors.otp && <p className="text-sm text-destructive">{verifyErrors.otp.message}</p>}
+                  <Input
+                    id="otp"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    placeholder="123456"
+                    {...verifyForm.register('otp')}
+                  />
+                  {verifyErrors.otp && (
+                    <p className="text-sm text-destructive">
+                      {verifyErrors.otp.message}
+                    </p>
+                  )}
                 </Field>
-                <Button type="submit" disabled={verifyMutation.isPending}>{verifyMutation.isPending ? 'Verifying...' : 'Verify code'}</Button>
-                <p className="text-center text-sm text-muted-foreground">Need another code? <Link to="/auth/forgot-password" className="underline">Request one</Link></p>
+                <Button type="submit" disabled={verifyMutation.isPending}>
+                  {verifyMutation.isPending ? 'Verifying...' : 'Verify code'}
+                </Button>
+                <p className="text-center text-sm text-muted-foreground">
+                  Need another code?{' '}
+                  <Link to="/auth/forgot-password" className="underline">
+                    Request one
+                  </Link>
+                </p>
               </FieldGroup>
             </form>
           ) : (
@@ -76,15 +123,37 @@ export function ResetPasswordForm({ className, ...props }) {
               <FieldGroup>
                 <Field>
                   <FieldLabel htmlFor="new-password">New password</FieldLabel>
-                  <Input id="new-password" type="password" autoComplete="new-password" {...passwordForm.register('newPassword')} />
-                  {passwordErrors.newPassword && <p className="text-sm text-destructive">{passwordErrors.newPassword.message}</p>}
+                  <Input
+                    id="new-password"
+                    type="password"
+                    autoComplete="new-password"
+                    {...passwordForm.register('newPassword')}
+                  />
+                  {passwordErrors.newPassword && (
+                    <p className="text-sm text-destructive">
+                      {passwordErrors.newPassword.message}
+                    </p>
+                  )}
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="confirm-new-password">Confirm new password</FieldLabel>
-                  <Input id="confirm-new-password" type="password" autoComplete="new-password" {...passwordForm.register('confirmNewPassword')} />
-                  {passwordErrors.confirmNewPassword && <p className="text-sm text-destructive">{passwordErrors.confirmNewPassword.message}</p>}
+                  <FieldLabel htmlFor="confirm-new-password">
+                    Confirm new password
+                  </FieldLabel>
+                  <Input
+                    id="confirm-new-password"
+                    type="password"
+                    autoComplete="new-password"
+                    {...passwordForm.register('confirmNewPassword')}
+                  />
+                  {passwordErrors.confirmNewPassword && (
+                    <p className="text-sm text-destructive">
+                      {passwordErrors.confirmNewPassword.message}
+                    </p>
+                  )}
                 </Field>
-                <Button type="submit" disabled={resetMutation.isPending}>{resetMutation.isPending ? 'Resetting...' : 'Reset password'}</Button>
+                <Button type="submit" disabled={resetMutation.isPending}>
+                  {resetMutation.isPending ? 'Resetting...' : 'Reset password'}
+                </Button>
               </FieldGroup>
             </form>
           )}
