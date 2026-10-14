@@ -42,7 +42,8 @@ export function ResetPasswordForm({ className, ...props }) {
 
   const verifyCode = async (values) => {
     const response = await verifyMutation.mutateAsync(values);
-    const token = response?.data?.resetToken;
+    const token =
+      response?.data?.data?.resetToken ?? response?.data?.resetToken;
 
     if (!token) {
       throw new Error('Reset token missing from server response');
