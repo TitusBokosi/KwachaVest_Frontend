@@ -234,116 +234,122 @@ export function SignupForm({ className, ...props }) {
           </p>
         </div>
 
-        <Field>
-          <FieldLabel htmlFor="firstName">First Name</FieldLabel>
+        <div className="flex justify-start items-center gap-4">
+          <Field>
+            <FieldLabel htmlFor="firstName">First Name</FieldLabel>
 
-          <Input
-            id="firstName"
-            placeholder="John"
-            className="bg-background"
-            {...signupForm.register('firstName')}
-          />
+            <Input
+              id="firstName"
+              placeholder="John"
+              className="bg-background"
+              {...signupForm.register('firstName')}
+            />
 
-          {signupErrors.firstName && (
-            <p className="text-sm text-destructive">
-              {signupErrors.firstName.message}
-            </p>
-          )}
-        </Field>
+            {signupErrors.firstName && (
+              <p className="text-sm text-destructive">
+                {signupErrors.firstName.message}
+              </p>
+            )}
+          </Field>
 
-        <Field>
-          <FieldLabel htmlFor="lastName">Last Name</FieldLabel>
+          <Field>
+            <FieldLabel htmlFor="lastName">Last Name</FieldLabel>
 
-          <Input
-            id="lastName"
-            placeholder="Doe"
-            className="bg-background"
-            {...signupForm.register('lastName')}
-          />
+            <Input
+              id="lastName"
+              placeholder="Doe"
+              className="bg-background"
+              {...signupForm.register('lastName')}
+            />
 
-          {signupErrors.lastName && (
-            <p className="text-sm text-destructive">
-              {signupErrors.lastName.message}
-            </p>
-          )}
-        </Field>
+            {signupErrors.lastName && (
+              <p className="text-sm text-destructive">
+                {signupErrors.lastName.message}
+              </p>
+            )}
+          </Field>
+        </div>
 
-        <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+        <div className="flex justify-start items-start gap-4">
+          <Field>
+            <FieldLabel htmlFor="email">Email</FieldLabel>
 
-          <Input
-            id="email"
-            type="email"
-            placeholder="m@example.com"
-            className="bg-background"
-            {...signupForm.register('email')}
-          />
+            <Input
+              id="email"
+              type="email"
+              placeholder="m@example.com"
+              className="bg-background"
+              {...signupForm.register('email')}
+            />
 
-          <FieldDescription>
-            We&apos;ll use this to contact you.
-          </FieldDescription>
+            <FieldDescription>
+              We&apos;ll use this to contact you.
+            </FieldDescription>
 
-          {signupErrors.email && (
-            <p className="text-sm text-destructive">
-              {signupErrors.email.message}
-            </p>
-          )}
-        </Field>
+            {signupErrors.email && (
+              <p className="text-sm text-destructive">
+                {signupErrors.email.message}
+              </p>
+            )}
+          </Field>
 
-        <Field>
-          <FieldLabel htmlFor="phoneNumber">Phone Number</FieldLabel>
+          <Field>
+            <FieldLabel htmlFor="phoneNumber">Phone Number</FieldLabel>
 
-          <Input
-            id="phoneNumber"
-            placeholder="099xxxxxxx"
-            className="bg-background"
-            {...signupForm.register('phoneNumber')}
-          />
+            <Input
+              id="phoneNumber"
+              placeholder="099xxxxxxx"
+              className="bg-background"
+              {...signupForm.register('phoneNumber')}
+            />
 
-          {signupErrors.phoneNumber && (
-            <p className="text-sm text-destructive">
-              {signupErrors.phoneNumber.message}
-            </p>
-          )}
-        </Field>
+            {signupErrors.phoneNumber && (
+              <p className="text-sm text-destructive">
+                {signupErrors.phoneNumber.message}
+              </p>
+            )}
+          </Field>
+        </div>
 
-        <Field>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
+        <div className="flex justify-start items-start gap-4">
+          {' '}
+          <Field>
+            <FieldLabel htmlFor="password">Password</FieldLabel>
 
-          <Input
-            id="password"
-            type="password"
-            className="bg-background"
-            {...signupForm.register('password')}
-          />
+            <Input
+              id="password"
+              type="password"
+              className="bg-background"
+              {...signupForm.register('password')}
+            />
 
-          <FieldDescription>
-            Must be at least 8 characters long.
-          </FieldDescription>
+            <FieldDescription>
+              Must be at least 8 characters long.
+            </FieldDescription>
 
-          {signupErrors.password && (
-            <p className="text-sm text-destructive">
-              {signupErrors.password.message}
-            </p>
-          )}
-        </Field>
+            {signupErrors.password && (
+              <p className="text-sm text-destructive">
+                {signupErrors.password.message}
+              </p>
+            )}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="confirmPassword">Confirm Password</FieldLabel>
 
-        <Field>
-          <FieldLabel htmlFor="confirmPassword">Confirm Password</FieldLabel>
+            <Input
+              id="confirmPassword"
+              type="password"
+              className="bg-background"
+              {...signupForm.register('confirmPassword')}
+            />
 
-          <Input
-            id="confirmPassword"
-            type="password"
-            className="bg-background"
-            {...signupForm.register('confirmPassword')}
-          />
-
-          {signupErrors.confirmPassword && (
-            <p className="text-sm text-destructive">
-              {signupErrors.confirmPassword.message}
-            </p>
-          )}
-        </Field>
+            {signupErrors.confirmPassword && (
+              <p className="text-sm text-destructive">
+                {signupErrors.confirmPassword.message}
+              </p>
+            )}
+          </Field>
+        </div>
 
         <Field>
           <Button type="submit" disabled={registerMutation.isPending}>
