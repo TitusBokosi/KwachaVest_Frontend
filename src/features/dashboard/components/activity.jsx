@@ -36,10 +36,10 @@ export function Activity() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardHeader className="pb-3">
+        <div>
+          <div className="pb-3">
             <CardTitle className="text-lg">Last 10 transactions</CardTitle>
-          </CardHeader>
+          </div>
           <CardContent className="p-0">
             <div className="divide-y">
               {transactions.map((transaction) => {
@@ -93,7 +93,7 @@ export function Activity() {
               })}
             </div>
           </CardContent>
-        </Card>
+        </div>
       )}
     </div>
   );
