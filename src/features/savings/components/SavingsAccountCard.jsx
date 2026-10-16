@@ -3,104 +3,117 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardContent,
 } from '@/components/ui/card';
 
 import { SavingsStatusBadge } from './SavingsStatusBadge';
 import { Badge } from '@/components/ui/badge';
-import texture from '../../../features/dashboard/assets/texture.svg';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/Routes';
 
-export function SavingsAccountCard({ account }) {
-  const navigate = useNavigate();
-  const isTargetReached =
-    account.type === 'TARGET_BASED' &&
-    account.targetBasedDetails?.target != null &&
-    Number(account.balance) >= Number(account.targetBasedDetails.target);
-  const isTimeReached =
-    account.type === 'TIME_BASED' &&
-    account.timeBasedDetails?.maturityDate &&
-    new Date(account.timeBasedDetails.maturityDate).getTime() <= Date.now();
+const TYPE_LABELS = {
+  TARGET_BASED: 'Target-based',
+  TIME_BASED: 'Time-based',
+};
 
-  const getAccountStyles = (type) => {
-    if (type === 'TARGET_BASED') {
-      return {
-        card: 'bg-green-950 hover:bg-green-900',
-        muted: 'text-green-100/70',
-        badge: 'bg-amber-500 text-white hover:bg-amber-500',
-        texture: 'opacity-20',
-      };
-    }
+function getProgress(account) {
+  const now = Date.now();
+
+  if (account.type === 'TARGET_BASED') {
+    const target = Number(account.targetBasedDetails?.target ?? 0);
+    const balance = Number(account.balance);
+    const percentage = target > 0 ? Math.min(100, (balance / target) * 100) : 0;
+    const isComplete = target > 0 && balance >= target;
 
     return {
-      card: 'bg-blue-950 hover:bg-blue-900',
-      muted: 'text-blue-100/70',
-      badge: 'bg-amber-500 text-white hover:bg-amber-500',
-      texture: 'opacity-20',
+      percentage: Math.max(0, percentage),
+      isComplete,
+      rightLabel: isComplete
+        ? 'Target reached'
+        : `Target: MWK ${target.toLocaleString()}`,
     };
+  }
+
+  const maturityDate = account.timeBasedDetails?.maturityDate;
+  if (!maturityDate) {
+    return { percentage: 0, isComplete: false, rightLabel: '—' };
+  }
+
+  const created = new Date(account.createdAt).getTime();
+  const maturity = new Date(maturityDate).getTime();
+  const span = maturity - created;
+  const isComplete = now >= maturity;
+  const percentage =
+    span > 0 ? Math.min(100, ((now - created) / span) * 100) : 100;
+
+  return {
+    percentage: Math.max(0, percentage),
+    isComplete,
+    rightLabel: isComplete
+      ? 'Matured'
+      : `Matures: ${new Date(maturity).toLocaleDateString()}`,
   };
-  const styles = getAccountStyles(account.type);
+}
+
+export function SavingsAccountCard({ account }) {
+  const navigate = useNavigate();
+  const { percentage, isComplete, rightLabel } = getProgress(account);
+
   return (
     <Card
       key={account.id}
-      className={`@container/card group relative  cursor-pointer overflow-hidden border-none text-white transition-colors duration-200 ${styles.card}`}
+      className=" w-full cursor-pointer transition-colors hover:border-primary/40 rounded-md"
       onClick={() => navigate(ROUTES.SAVINGS_DETAIL(account.id))}
     >
-      <img
-        src={texture}
-        alt=""
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${styles.texture}`}
-      />
-
-      <div className="pointer-events-none absolute inset-0 bg-black/5" />
-
-      <div className="relative z-10 py-4">
-        <CardHeader>
-          <CardTitle className="flex flex-col justify-between gap-4 text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            <div className="flex justify-between gap-4">
-              <p className="text-md font-light">{account.name}</p>
-
-              <Badge className={styles.badge}>{account.withdrawalPolicy}</Badge>
-            </div>
-
-            <p className="mb-4">
-              MWK {Number(account.balance).toLocaleString()}
-            </p>
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent>
-          {account.type === 'TARGET_BASED' ? (
-            isTargetReached ? (
-              <p className="text-sm font-semibold text-emerald-300">
-                Target reached
-              </p>
-            ) : (
-              <p className="text-lg font-bold">
-                Target:
-                <span className={`text-sm font-light ${styles.muted}`}>
-                  {' MK'}
-                  {account.targetBasedDetails?.target}
-                </span>
-              </p>
-            )
-          ) : isTimeReached ? (
-            <p className="text-sm font-semibold text-emerald-300">
-              Time reached
-            </p>
-          ) : (
-            <p className="text-lg font-bold">
-              Matures:
-              <span className={`text-sm font-light ${styles.muted}`}>
-                {' '}
-                {account.timeBasedDetails?.maturityDate.slice(0, 10)}
-              </span>
-            </p>
+      <CardHeader>
+        <div className="flex items-center justify-between gap-4">
+          <CardTitle className="text-lg font-bold">{account.name}</CardTitle>
+          {account.status != 'ACTIVE' && (
+            <SavingsStatusBadge status={account.status} />
           )}
-        </CardContent>
-      </div>
+        </div>
+
+        <CardDescription className="space-y-1 px-2">
+          {/* Row 1 — balance (left) vs target amount/date (right) */}
+          <div className="flex items-baseline justify-between">
+            <span className=" font-semibold tabular-nums text-foreground text-lg">
+              MWK {Number(account.balance).toLocaleString()}
+            </span>
+            <span
+              className={
+                isComplete
+                  ? 'text-sm font-medium text-emerald-600'
+                  : 'text-sm text-muted-foreground'
+              }
+            >
+              {rightLabel}
+            </span>
+          </div>
+
+          {/* Row 2 — progress track, gray by default, blue→green fill */}
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-[width] duration-300"
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+
+          {/* Row 3 — percentage (left) vs account type badge (right) */}
+          <div className="flex font-bold items-center justify-between">
+            <span
+              className={
+                isComplete
+                  ? 'text-sm font-medium text-emerald-600'
+                  : 'text-sm font-medium text-muted-foreground'
+              }
+            >
+              {Math.round(percentage)}%
+            </span>
+            <Badge variant="secondary">
+              {TYPE_LABELS[account.type] ?? account.type}
+            </Badge>
+          </div>
+        </CardDescription>
+      </CardHeader>
     </Card>
   );
 }

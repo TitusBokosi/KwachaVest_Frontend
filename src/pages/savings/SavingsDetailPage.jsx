@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 
 import { useSavingsAccount } from '@/features/savings/hooks/useSavingsAccount';
 
@@ -10,6 +10,7 @@ import { SavingsStatusBadge } from '@/features/savings/components/SavingsStatusB
 import { ROUTES } from '@/constants/Routes';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import TransactionItem from '@/features/dashboard/components/Transaction';
 
 export default function SavingsDetailPage() {
   const { id } = useParams();
@@ -171,9 +172,13 @@ export default function SavingsDetailPage() {
         <CardContent>
           {account.transactions?.length ? (
             account.transactions.map((tx) => (
-              <div key={tx.id} className="bg-secondary p-2 m-2 rounded-md">
-                {tx.type}- MK {tx.amount}
-              </div>
+              <Link
+                key={tx.id}
+                transaction={tx}
+                to={`/dashboard/transactions/${tx.id}`}
+              >
+                <TransactionItem transaction={tx}></TransactionItem>
+              </Link>
             ))
           ) : (
             <p>No transactions yet.</p>

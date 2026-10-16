@@ -21,7 +21,7 @@ export default function DashboardHomePage() {
   const greeting = getGreeting();
   if (isError) {
     return (
-      <div className="flex flex-1 items-center justify-center p-6">
+      <div className="flex flex-1 items-center justify-center p-2">
         <div className="w-full max-w-2xl">
           <DashboardAccountsErrorState onRetry={() => refetch?.()} />
         </div>
@@ -33,9 +33,9 @@ export default function DashboardHomePage() {
     <div className="flex flex-1 flex-col">
       <div className="@container/main flex flex-1 flex-col gap-2">
         <div className="flex  flex-col gap-4 py-4 md:gap-6 md:py-6">
-          <div className="flex flex-col md:flex-row justify-start items-start md:items-center gap-1 max-w-fit">
+          <div className="flex flex-col md:flex-row justify-start items-start md:items-center md:gap-1 max-w-fit">
             <p className="w-full text-lg  font-bold">{greeting},</p>
-            <p className="min-w-fit">{name}</p>
+            <p className="min-w-fit">{name}!</p>
           </div>
           <SectionCards
             isLoading={isLoading}

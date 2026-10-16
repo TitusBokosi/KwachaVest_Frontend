@@ -87,7 +87,7 @@ export function SectionCards({
 
       {hasAccounts && (
         <Link to={ROUTES.CREATE_SAVINGS} className="self-center">
-          <Button className="bg-ring rounded-md font-bold p-2 px-4 w-fit mx-4 mt-4 flex items-center gap-2">
+          <Button className="bg-ring text-white rounded-md font-bold p-2 px-4 w-fit mx-4 mt-4 flex items-center gap-2">
             <PlusIcon className="size-4 stroke-4  " />
             Add account
           </Button>
