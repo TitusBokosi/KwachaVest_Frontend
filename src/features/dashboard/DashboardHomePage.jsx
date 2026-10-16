@@ -1,12 +1,24 @@
 import { SectionCards } from '@/features/dashboard/components/section-cards';
 import { Savings } from './components/savings';
+import { Activity } from './components/activity';
 import { DashboardAccountsErrorState } from '@/features/dashboard/components/DashboardAccountsErrorState';
 import { useDashboardOverview } from '@/features/dashboard/hooks/useDashboardOverview';
+import { useAuthStore } from '@/features/auth/stores/authStore';
 
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
 export default function DashboardHomePage() {
   const { totalBalance, savingsAccounts, isLoading, isError, refetch } =
     useDashboardOverview();
+  const user = useAuthStore((state) => state.user);
+  const name =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'User';
 
+  const greeting = getGreeting();
   if (isError) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
@@ -21,6 +33,10 @@ export default function DashboardHomePage() {
     <div className="flex flex-1 flex-col">
       <div className="@container/main flex flex-1 flex-col gap-2">
         <div className="flex  flex-col gap-4 py-4 md:gap-6 md:py-6">
+          <div className="flex flex-col md:flex-row justify-start items-start md:items-center gap-1 max-w-fit">
+            <p className="w-full text-lg  font-bold">{greeting},</p>
+            <p className="min-w-fit">{name}</p>
+          </div>
           <SectionCards
             isLoading={isLoading}
             isError={isError}
@@ -35,6 +51,8 @@ export default function DashboardHomePage() {
             savingsAccounts={savingsAccounts}
             onRetry={() => refetch?.()}
           />
+
+          <Activity />
         </div>
       </div>
     </div>

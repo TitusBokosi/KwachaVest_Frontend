@@ -9,18 +9,11 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import piggyBank from '@/features/dashboard/assets/piggyBank.jpeg';
 import { PiggyBank, PlusIcon } from 'lucide-react';
-import { useAuthStore } from '@/features/auth/stores/authStore';
+
 import { ROUTES } from '../../../constants/Routes';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@base-ui/react';
-
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
 
 export function SectionCards({
   isLoading,
@@ -29,11 +22,6 @@ export function SectionCards({
   savingsAccounts,
   onRetry,
 }) {
-  const user = useAuthStore((state) => state.user);
-  const name =
-    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'User';
-
-  const greeting = getGreeting();
   const hasAccounts = (savingsAccounts?.length ?? 0) > 0;
 
   if (isLoading) {
@@ -65,10 +53,6 @@ export function SectionCards({
 
         <div className="relative z-10 py-4 flex flex-col gap-4">
           <CardHeader className="flex flex-col items-center gap-4">
-            <p className="w-full text-lg">
-              {greeting}, <span className="font-bold text-xl">{name}</span>
-            </p>
-
             {hasAccounts ? (
               <div className="p-4 gap-3 border-l-1 w-full   border-gray-300 flex flex-col">
                 <CardDescription className="text-gray-400">
@@ -110,9 +94,9 @@ export function SectionCards({
 
           {hasAccounts && (
             <Link to={ROUTES.CREATE_SAVINGS}>
-              <Button className="bg-ring rounded-md font-bold p-2 w-fit mx-4 mt-4 flex items-center gap-2">
-                <PlusIcon className="size-4" />
-                Create another savings account
+              <Button className="bg-ring rounded-md font-bold p-2 px-4 w-fit mx-4 mt-4 flex items-center gap-2">
+                <PlusIcon className="size-4 stroke-4  " />
+                Add account
               </Button>
             </Link>
           )}

@@ -1,12 +1,10 @@
 // savings.jsx
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { useDashboardOverview } from '../hooks/useDashboardOverview';
 import { ROUTES } from '@/constants/Routes';
 import { useNavigate, Link } from 'react-router-dom';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@base-ui/react';
-import { PlusIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import texture from '../assets/texture.svg';
 
 export function Savings({ isLoading, isError, savingsAccounts, onRetry }) {
@@ -33,20 +31,30 @@ export function Savings({ isLoading, isError, savingsAccounts, onRetry }) {
     return null;
   }
 
+  const previewAccounts = (savingsAccounts ?? []).slice(0, 3);
+  const hasMoreAccounts = (savingsAccounts ?? []).length > 3;
+
   return (
     <div className="mt-10 flex flex-col gap-4">
-      <h3 className="text-2xl font-bold">Your Accounts</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-2xl font-bold">Your Accounts</h3>
+        {hasMoreAccounts && (
+          <Button asChild variant="outline" size="sm">
+            <Link to="/dashboard/savings">See more</Link>
+          </Button>
+        )}
+      </div>
 
       {isLoading ? (
         <LoadingSpinner />
-      ) : !savingsAccounts?.length ? (
+      ) : !previewAccounts.length ? (
         <div className="rounded-xl border-2  border-border/70 bg-muted/10 px-4 py-5 text-sm text-muted-foreground">
           No savings accounts yet. Start by creating your first one from the
           overview above.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {savingsAccounts.map((account) => {
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {previewAccounts.map((account) => {
             const styles = getAccountStyles(account.type);
             return (
               <Card
