@@ -1,7 +1,6 @@
 import { cn } from '@/lib/utils';
 
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
@@ -42,12 +41,13 @@ export function ForgotPasswordForm({ className, ...props }) {
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card>
+      <div className="flex flex-col gap-8">
         <CardHeader>
           <CardTitle>Forgot Password</CardTitle>
 
           <CardDescription>
-            Enter your email address and we will send you a six-digit reset code.
+            Enter your email address and we will send you a six-digit reset
+            code.
           </CardDescription>
         </CardHeader>
 
@@ -73,7 +73,10 @@ export function ForgotPasswordForm({ className, ...props }) {
               </Field>
 
               <p className="text-center text-sm text-muted-foreground">
-                Remembered it? <Link to="/auth/login" className="underline">Back to login</Link>
+                Remembered it?{' '}
+                <Link to="/auth/login" className="underline">
+                  Back to login
+                </Link>
               </p>
 
               <Field>
@@ -89,7 +92,7 @@ export function ForgotPasswordForm({ className, ...props }) {
             </FieldGroup>
           </form>
         </CardContent>
-      </Card>
+      </div>
     </div>
   );
 }

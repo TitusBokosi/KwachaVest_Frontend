@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom';
-import speakFree from '@/assets/speakFree.jpeg';
+import piggyBank from '@/assets/piggyBank.png';
 import Logo from '@/components/common/Logo';
 
 export default function AuthLayout() {
@@ -17,9 +17,9 @@ export default function AuthLayout() {
         </div>
       </div>
 
-      <div className="relative hidden bg-muted lg:block">
+      <div className="relative hidden bg-muted lg:block p-10">
         <img
-          src={speakFree}
+          src={piggyBank}
           alt="KwachaVest savings"
           className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
         />

@@ -1,12 +1,6 @@
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Field,
   FieldDescription,
@@ -77,13 +71,9 @@ export function LoginForm({ className, ...props }) {
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card>
+      <div className="flex flex-col gap-8 text-center">
         <CardHeader>
-          <CardTitle>Login to KwachaVest</CardTitle>
-
-          <CardDescription>
-            Enter your email or phone number to login
-          </CardDescription>
+          <CardTitle className="text-2xl">Login to KwachaVest</CardTitle>
         </CardHeader>
 
         <CardContent>
@@ -157,7 +147,7 @@ export function LoginForm({ className, ...props }) {
             </FieldGroup>
           </form>
         </CardContent>
-      </Card>
+      </div>
     </div>
   );
 }

@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
@@ -63,7 +62,7 @@ export function ResetPasswordForm({ className, ...props }) {
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card>
+      <div className="flex flex-col gap-5">
         <CardHeader>
           <CardTitle>
             {resetToken ? 'Create a new password' : 'Verify reset code'}
@@ -159,7 +158,7 @@ export function ResetPasswordForm({ className, ...props }) {
             </form>
           )}
         </CardContent>
-      </Card>
+      </div>
     </div>
   );
 }
