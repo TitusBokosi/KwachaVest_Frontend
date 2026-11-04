@@ -19,11 +19,7 @@ export function Savings({ isLoading, isError, savingsAccounts }) {
     <div className="mt-10 flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-2xl font-bold">Your Accounts</h3>
-        {hasMoreAccounts && (
-          <Button asChild variant="outline" size="sm">
-            <Link to="/dashboard/savings">See more</Link>
-          </Button>
-        )}
+        {hasMoreAccounts && <Link to="/dashboard/savings">See more</Link>}
       </div>
 
       {isLoading ? (

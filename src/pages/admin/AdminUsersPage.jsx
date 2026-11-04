@@ -4,12 +4,7 @@ import { Search, Shield, UserCheck, UserX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 
@@ -42,8 +37,7 @@ export default function AdminUsersPage() {
     pageSize,
   });
 
-  const { deactivate, reactivate, updateRole } =
-    useAdminUserActions();
+  const { deactivate, reactivate, updateRole } = useAdminUserActions();
 
   const isSearching = search.trim().length > 0;
 
@@ -51,11 +45,7 @@ export default function AdminUsersPage() {
 
   const response = query.data;
 
-  const users =
-    response?.data ??
-    response?.results ??
-    response?.items ??
-    [];
+  const users = response?.data ?? response?.results ?? response?.items ?? [];
 
   const pagination = response?.pagination ?? {};
 
@@ -77,83 +67,65 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="w-full min-w-0 space-y-6 p-4 md:p-6">
+    <div className="w-full min-w-0 space-y-6 ">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Users
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Users</h1>
 
         <p className="text-sm text-muted-foreground">
           Manage KwachaVest users and their accounts.
         </p>
       </div>
+      {/* Filters */}{' '}
+      <CardContent className="p-4">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
-      {/* Search + filter */}
-      <Card className="min-w-0">
-        <CardContent className="p-4">
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
-            <div className="relative min-w-0 flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-              <Input
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search users..."
-                className="pl-9"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Button
-                variant={
-                  activeFilter === 'ALL'
-                    ? 'default'
-                    : 'outline'
-                }
-                onClick={() => {
-                  setActiveFilter('ALL');
-                  setPage(1);
-                }}
-              >
-                All
-              </Button>
-
-              <Button
-                variant={
-                  activeFilter === 'ACTIVE'
-                    ? 'default'
-                    : 'outline'
-                }
-                onClick={() => {
-                  setActiveFilter('ACTIVE');
-                  setPage(1);
-                }}
-              >
-                Active
-              </Button>
-
-              <Button
-                variant={
-                  activeFilter === 'INACTIVE'
-                    ? 'default'
-                    : 'outline'
-                }
-                onClick={() => {
-                  setActiveFilter('INACTIVE');
-                  setPage(1);
-                }}
-              >
-                Inactive
-              </Button>
-            </div>
+            <Input
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Search users..."
+              className="pl-9"
+            />
           </div>
-        </CardContent>
-      </Card>
 
+          <div className="flex gap-2">
+            <Button
+              variant={activeFilter === 'ALL' ? 'default' : 'outline'}
+              onClick={() => {
+                setActiveFilter('ALL');
+                setPage(1);
+              }}
+            >
+              All
+            </Button>
+
+            <Button
+              variant={activeFilter === 'ACTIVE' ? 'default' : 'outline'}
+              onClick={() => {
+                setActiveFilter('ACTIVE');
+                setPage(1);
+              }}
+            >
+              Active
+            </Button>
+
+            <Button
+              variant={activeFilter === 'INACTIVE' ? 'default' : 'outline'}
+              onClick={() => {
+                setActiveFilter('INACTIVE');
+                setPage(1);
+              }}
+            >
+              Inactive
+            </Button>
+          </div>
+        </div>
+      </CardContent>
       {/* Users */}
       <Card className="min-w-0 overflow-hidden">
         <CardHeader>
@@ -188,25 +160,13 @@ export default function AdminUsersPage() {
                       </h3>
 
                       <Badge
-                        variant={
-                          user.role === 'ADMIN'
-                            ? 'default'
-                            : 'outline'
-                        }
+                        variant={user.role === 'ADMIN' ? 'default' : 'outline'}
                       >
                         {user.role}
                       </Badge>
 
-                      <Badge
-                        variant={
-                          user.isActive
-                            ? 'default'
-                            : 'secondary'
-                        }
-                      >
-                        {user.isActive
-                          ? 'Active'
-                          : 'Inactive'}
+                      <Badge variant={user.isActive ? 'default' : 'secondary'}>
+                        {user.isActive ? 'Active' : 'Inactive'}
                       </Badge>
                     </div>
 
@@ -227,9 +187,7 @@ export default function AdminUsersPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() =>
-                          handleDeactivate(user.id)
-                        }
+                        onClick={() => handleDeactivate(user.id)}
                         disabled={deactivate.isPending}
                       >
                         <UserX />
@@ -239,9 +197,7 @@ export default function AdminUsersPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() =>
-                          handleReactivate(user.id)
-                        }
+                        onClick={() => handleReactivate(user.id)}
                         disabled={reactivate.isPending}
                       >
                         <UserCheck />
@@ -252,16 +208,12 @@ export default function AdminUsersPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() =>
-                        handleRoleChange(user)
-                      }
+                      onClick={() => handleRoleChange(user)}
                       disabled={updateRole.isPending}
                     >
                       <Shield />
 
-                      {user.role === 'ADMIN'
-                        ? 'Make User'
-                        : 'Make Admin'}
+                      {user.role === 'ADMIN' ? 'Make User' : 'Make Admin'}
                     </Button>
                   </div>
                 </div>
@@ -270,34 +222,26 @@ export default function AdminUsersPage() {
           )}
         </CardContent>
       </Card>
-
       {/* Pagination */}
       {pagination.totalPages > 1 && (
         <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
           <p className="text-sm text-muted-foreground">
-            Page {pagination.page} of{' '}
-            {pagination.totalPages}
+            Page {pagination.page} of {pagination.totalPages}
           </p>
 
           <div className="flex gap-2">
             <Button
               variant="outline"
               disabled={page <= 1}
-              onClick={() =>
-                setPage((current) => current - 1)
-              }
+              onClick={() => setPage((current) => current - 1)}
             >
               Previous
             </Button>
 
             <Button
               variant="outline"
-              disabled={
-                page >= pagination.totalPages
-              }
-              onClick={() =>
-                setPage((current) => current + 1)
-              }
+              disabled={page >= pagination.totalPages}
+              onClick={() => setPage((current) => current + 1)}
             >
               Next
             </Button>

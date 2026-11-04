@@ -1,18 +1,8 @@
 import { Link } from 'react-router-dom';
-import {
-  Users,
-  Wallet,
-  ArrowLeftRight,
-  UserCheck,
-} from 'lucide-react';
+import { Users, Wallet, ArrowLeftRight, UserCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 
@@ -45,7 +35,7 @@ export default function AdminDashboardPage() {
   const transactions = stats.transactions ?? {};
 
   return (
-    <div className="w-full min-w-0 space-y-6 p-4 md:p-6">
+    <div className="w-full min-w-0 space-y-6 ">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -101,9 +91,7 @@ export default function AdminDashboardPage() {
 
           <CardContent>
             <Button asChild className="w-full sm:w-auto">
-              <Link to="/dashboard/admin/savings">
-                View Savings Accounts
-              </Link>
+              <Link to="/dashboard/admin/savings">View Savings Accounts</Link>
             </Button>
           </CardContent>
         </Card>
@@ -115,9 +103,7 @@ export default function AdminDashboardPage() {
 
           <CardContent>
             <Button asChild className="w-full sm:w-auto">
-              <Link to="/dashboard/admin/audit-logs">
-                View Audit Logs
-              </Link>
+              <Link to="/dashboard/admin/audit-logs">View Audit Logs</Link>
             </Button>
           </CardContent>
         </Card>

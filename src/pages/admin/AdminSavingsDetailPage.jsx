@@ -80,17 +80,12 @@ export default function AdminSavingsDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const {
-    data: response,
-    isLoading,
-    error,
-  } = useAdminSavingsAccount(id);
+  const { data: response, isLoading, error } = useAdminSavingsAccount(id);
 
   const freezeMutation = useFreezeSavingsAccount();
   const unfreezeMutation = useUnfreezeSavingsAccount();
 
   const account = response?.data ?? response;
-  
 
   if (isLoading) {
     return (
@@ -128,9 +123,8 @@ export default function AdminSavingsDetailPage() {
   const timeBasedDetails = account.timeBasedDetails;
   const targetBasedDetails = account.targetBasedDetails;
 
-
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
+    <div className="flex w-full min-w-0 flex-col gap-6 ">
       {/* HEADER */}
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
@@ -153,9 +147,7 @@ export default function AdminSavingsDetailPage() {
             </h1>
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Badge variant="outline">
-                {account.type?.replace('_', ' ')}
-              </Badge>
+              <Badge variant="outline">{account.type?.replace('_', ' ')}</Badge>
 
               <Badge variant={statusVariant(account.status)}>
                 {account.status}
@@ -173,7 +165,9 @@ export default function AdminSavingsDetailPage() {
               onClick={() => unfreezeMutation.mutate(id)}
             >
               <Unlock />
-              {unfreezeMutation.isPending ? 'Unfreezing...' : 'Unfreeze Account'}
+              {unfreezeMutation.isPending
+                ? 'Unfreezing...'
+                : 'Unfreeze Account'}
             </Button>
           ) : (
             <FreezeAccountDialog
@@ -198,9 +192,7 @@ export default function AdminSavingsDetailPage() {
 
             <CardTitle className="flex items-center gap-2 text-2xl">
               <Wallet className="size-5 shrink-0" />
-              <span className="truncate">
-                {formatMoney(account.balance)}
-              </span>
+              <span className="truncate">{formatMoney(account.balance)}</span>
             </CardTitle>
           </CardHeader>
         </Card>
@@ -255,20 +247,14 @@ export default function AdminSavingsDetailPage() {
 
           <CardContent className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <DetailItem
-                label="Account ID"
-                value={account.id}
-              />
+              <DetailItem label="Account ID" value={account.id} />
 
               <DetailItem
                 label="Created"
                 value={formatDateTime(account.createdAt)}
               />
 
-              <DetailItem
-                label="Status"
-                value={account.status}
-              />
+              <DetailItem label="Status" value={account.status} />
 
               <DetailItem
                 label="Matured At"
@@ -281,9 +267,7 @@ export default function AdminSavingsDetailPage() {
             {/* TARGET BASED */}
             {account.type === 'TARGET_BASED' && targetBasedDetails && (
               <div>
-                <h3 className="mb-4 font-semibold">
-                  Target Savings Details
-                </h3>
+                <h3 className="mb-4 font-semibold">Target Savings Details</h3>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DetailItem
@@ -366,20 +350,12 @@ export default function AdminSavingsDetailPage() {
 
                 <Separator />
 
-                <DetailItem
-                  label="User ID"
-                  value={user.id}
-                />
+                <DetailItem label="User ID" value={user.id} />
 
-                <DetailItem
-                  label="Phone"
-                  value={user.phoneNumber}
-                />
+                <DetailItem label="Phone" value={user.phoneNumber} />
 
                 <Button asChild variant="outline" className="w-full">
-                  <Link to={`/admin/users/${user.id}`}>
-                    View User
-                  </Link>
+                  <Link to={`/admin/users/${user.id}`}>View User</Link>
                 </Button>
               </div>
             ) : (
@@ -417,41 +393,26 @@ export default function AdminSavingsDetailPage() {
               <table className="w-full min-w-[700px] text-sm">
                 <thead>
                   <tr className="border-b text-left">
-                    <th className="px-4 py-3 font-medium">
-                      Date
-                    </th>
+                    <th className="px-4 py-3 font-medium">Date</th>
 
-                    <th className="px-4 py-3 font-medium">
-                      Type
-                    </th>
+                    <th className="px-4 py-3 font-medium">Type</th>
 
-                    <th className="px-4 py-3 font-medium">
-                      Amount
-                    </th>
+                    <th className="px-4 py-3 font-medium">Amount</th>
 
-                    <th className="px-4 py-3 font-medium">
-                      Status
-                    </th>
+                    <th className="px-4 py-3 font-medium">Status</th>
 
-                    <th className="px-4 py-3 font-medium">
-                      Reference
-                    </th>
+                    <th className="px-4 py-3 font-medium">Reference</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {transactions.map((transaction) => (
-                    <tr
-                      key={transaction.id}
-                      className="border-b last:border-0"
-                    >
+                    <tr key={transaction.id} className="border-b last:border-0">
                       <td className="whitespace-nowrap px-4 py-3">
                         {formatDateTime(transaction.createdAt)}
                       </td>
 
-                      <td className="px-4 py-3">
-                        {transaction.type || '—'}
-                      </td>
+                      <td className="px-4 py-3">{transaction.type || '—'}</td>
 
                       <td className="whitespace-nowrap px-4 py-3 font-medium">
                         {formatMoney(transaction.amount)}
@@ -464,9 +425,7 @@ export default function AdminSavingsDetailPage() {
                       </td>
 
                       <td className="max-w-[200px] truncate px-4 py-3 text-muted-foreground">
-                        {transaction.reference ||
-                          transaction.id ||
-                          '—'}
+                        {transaction.reference || transaction.id || '—'}
                       </td>
                     </tr>
                   ))}
@@ -487,9 +446,8 @@ export default function AdminSavingsDetailPage() {
             </CardTitle>
 
             <CardDescription>
-              This account is currently frozen. The account owner
-              cannot perform normal savings operations until it is
-              unfrozen.
+              This account is currently frozen. The account owner cannot perform
+              normal savings operations until it is unfrozen.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -506,9 +464,7 @@ function DetailItem({ label, value, icon }) {
         <span>{label}</span>
       </div>
 
-      <p className="break-words font-medium">
-        {value ?? '—'}
-      </p>
+      <p className="break-words font-medium">{value ?? '—'}</p>
     </div>
   );
 }

@@ -57,19 +57,16 @@ export function SectionCards({
             </p>
           </div>
         ) : (
-          <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-6 text-center backdrop-blur-sm">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-200">
+          <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-4 rounded-2xl border border-secondary bg-background p-6 text-center backdrop-blur-sm">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-foreground text-secondary">
               <PiggyBank className="size-6" />
             </div>
 
-            <div className="space-y-2">
-              <CardDescription className="text-sm uppercase tracking-[0.18em] text-emerald-100/75">
-                Getting started
-              </CardDescription>
-              <CardTitle className="text-xl font-semibold text-white @[250px]/card:text-2xl">
+            <div className="space-y-2 ">
+              <CardTitle className="text-xl font-semibold text-foreground @[250px]/card:text-2xl">
                 Open your first savings account
               </CardTitle>
-              <p className="text-sm text-emerald-50/80">
+              <p className="text-sm text-secondary-foreground">
                 Set a target or a fixed term and start building your savings
                 with a goal in mind.
               </p>

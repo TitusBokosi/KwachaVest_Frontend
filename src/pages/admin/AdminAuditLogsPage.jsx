@@ -39,7 +39,7 @@ export default function AdminAuditLogsPage() {
   const logs = extractItems(data);
 
   return (
-    <div className="w-full min-w-0 space-y-6 p-4 md:p-6">
+    <div className="w-full min-w-0 space-y-6 ">
       <div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Audit Logs
@@ -87,9 +87,7 @@ export default function AdminAuditLogsPage() {
                       </Badge>
 
                       {log.entityType && (
-                        <Badge variant="secondary">
-                          {log.entityType}
-                        </Badge>
+                        <Badge variant="secondary">{log.entityType}</Badge>
                       )}
                     </div>
 

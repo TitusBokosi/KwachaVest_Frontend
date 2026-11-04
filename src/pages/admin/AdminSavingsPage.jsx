@@ -3,15 +3,10 @@ import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import {ROUTES} from '@/constants/Routes';
+import { ROUTES } from '@/constants/Routes';
 
 import { useAdminSavingsAccounts } from '@/features/admin/hooks/useAdminSavings';
 
@@ -43,7 +38,7 @@ export default function AdminSavingsPage() {
   const accounts = extractItems(data);
 
   return (
-    <div className="w-full min-w-0 space-y-6 p-4 md:p-6">
+    <div className="w-full min-w-0 space-y-6 ">
       <div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Savings Accounts
@@ -105,9 +100,7 @@ export default function AdminSavingsPage() {
 
                     <Badge
                       variant={
-                        account.status === 'FROZEN'
-                          ? 'destructive'
-                          : 'outline'
+                        account.status === 'FROZEN' ? 'destructive' : 'outline'
                       }
                     >
                       {account.status}
@@ -117,25 +110,18 @@ export default function AdminSavingsPage() {
 
                 <CardContent className="space-y-3">
                   <div>
-                    <p className="text-xs text-muted-foreground">
-                      Balance
-                    </p>
+                    <p className="text-xs text-muted-foreground">Balance</p>
 
                     <p className="text-xl font-semibold tabular-nums">
-                      MWK{' '}
-                      {Number(account.balance ?? 0).toLocaleString()}
+                      MWK {Number(account.balance ?? 0).toLocaleString()}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div className="min-w-0">
-                      <p className="text-xs text-muted-foreground">
-                        Type
-                      </p>
+                      <p className="text-xs text-muted-foreground">Type</p>
 
-                      <p className="truncate">
-                        {formatType(account.type)}
-                      </p>
+                      <p className="truncate">{formatType(account.type)}</p>
                     </div>
 
                     <div className="min-w-0">
