@@ -6,7 +6,7 @@ function TransactionItem({ transaction }) {
 
   return (
     <div className="block transition-colors hover:bg-muted/50">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="flex items-center justify-between gap-3  py-3 ">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
             {isDeposit ? (
