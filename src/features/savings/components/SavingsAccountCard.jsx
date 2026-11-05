@@ -59,25 +59,18 @@ export function SavingsAccountCard({ account }) {
   const { percentage, isComplete, rightLabel } = getProgress(account);
 
   return (
-    <Card
+    <div
       key={account.id}
       className=" w-full cursor-pointer transition-colors hover:border-primary/40 rounded-md"
       onClick={() => navigate(ROUTES.SAVINGS_DETAIL(account.id))}
     >
       <CardHeader>
-        <div className="flex items-center justify-between gap-4">
-          <CardTitle className="text-lg font-bold">{account.name}</CardTitle>
-          {account.status != 'ACTIVE' && (
-            <SavingsStatusBadge status={account.status} />
-          )}
-        </div>
-
-        <CardDescription className="space-y-1 px-2">
-          {/* Row 1 — balance (left) vs target amount/date (right) */}
-          <div className="flex items-baseline justify-between">
-            <span className=" font-semibold tabular-nums text-foreground text-lg">
-              MWK {Number(account.balance).toLocaleString()}
-            </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col items-start justify-between gap-2">
+            <CardTitle className=" ">{account.name}</CardTitle>
+            {account.status != 'ACTIVE' && (
+              <SavingsStatusBadge status={account.status} />
+            )}
             <span
               className={
                 isComplete
@@ -88,32 +81,18 @@ export function SavingsAccountCard({ account }) {
               {rightLabel}
             </span>
           </div>
+          <span className=" font-semibold tabular-nums text-foreground text-lg text-right">
+            MWK {Number(account.balance).toLocaleString()}
+          </span>
+        </div>
 
-          {/* Row 2 — progress track, gray by default, blue→green fill */}
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-[width] duration-300"
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
+        {/* Row 2 — progress track, gray by default, blue→green fill */}
 
-          {/* Row 3 — percentage (left) vs account type badge (right) */}
-          <div className="flex font-bold items-center justify-between">
-            <span
-              className={
-                isComplete
-                  ? 'text-sm font-medium text-emerald-600'
-                  : 'text-sm font-medium text-muted-foreground'
-              }
-            >
-              {Math.round(percentage)}%
-            </span>
-            <Badge variant="secondary">
-              {TYPE_LABELS[account.type] ?? account.type}
-            </Badge>
-          </div>
-        </CardDescription>
+        <div
+          className="h-1 rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-[width] duration-300"
+          style={{ width: `${percentage}%` }}
+        />
       </CardHeader>
-    </Card>
+    </div>
   );
 }

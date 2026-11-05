@@ -30,9 +30,9 @@ export default function DashboardHomePage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col ">
       <div className="@container/main flex flex-1 flex-col gap-2">
-        <div className="flex  flex-col gap-4 py-4 md:gap-6 md:py-6">
+        <div className="flex  flex-col gap-4 py-2 md:gap-6 md:py-6">
           <div className="flex flex-col md:flex-row justify-start items-start md:items-center md:gap-1 max-w-fit">
             <p className="w-full text-lg  font-bold">{greeting},</p>
             <p className="min-w-fit">{name}!</p>
@@ -45,14 +45,18 @@ export default function DashboardHomePage() {
             onRetry={() => refetch?.()}
           />
 
-          <Savings
-            isLoading={isLoading}
-            isError={isError}
-            savingsAccounts={savingsAccounts}
-            onRetry={() => refetch?.()}
-          />
+          <div className=" lg:px-4  flex flex-col gap-16 lg:flex-row justify-between">
+            <Savings
+              isLoading={isLoading}
+              isError={isError}
+              savingsAccounts={savingsAccounts}
+              onRetry={() => refetch?.()}
+            />
 
-          <Activity />
+            <div className="bg-muted w-full rounded-2xl lg-px-4 px-2">
+              <Activity />
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -61,7 +61,7 @@ export default function AuthLayout() {
       </div>
 
       {/* Right Column: Animated Image & Message Carousel */}
-      <div className="relative hidden bg-muted lg:flex items-center justify-center overflow-hidden p-10">
+      <div className="relative hidden  lg:flex items-center justify-center overflow-hidden p-10">
         <AnimatePresence mode="wait">
           <div
             key={currentSlide.id}
@@ -71,23 +71,22 @@ export default function AuthLayout() {
             <motion.div
               initial={{ x: '-100%', opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '-100%', opacity: 0 }}
+              exit={{ y: '-100%', opacity: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute top-[5%] h-[80%] w-[70%] left-0 right-[30%] overflow-hidden rounded-2xl shadow-xl"
+              className="absolute top-[5%] h-[80%] w-[70%] left-0 right-[30%] overflow-hidden rounded-3xl shadow-xl"
             >
               <img
                 src={currentSlide.image}
                 alt={currentSlide.alt}
                 className="h-full w-full object-cover dark:brightness-[0.4] dark:grayscale"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
             </motion.div>
 
             {/* Floating Message Overlay: Centered over container, slides from right */}
             <motion.div
               initial={{ x: '100%', opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '-100%', opacity: 0 }}
+              exit={{ y: '100%', opacity: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="absolute left-[60%] top-[70%] -translate-x-1/2 -translate-y-1/2 z-10 w-max h-max max-w-sm"
             >
@@ -101,7 +100,7 @@ export default function AuthLayout() {
 
                 {/* SVG Tail Line extending from bottom-right towards the right */}
                 <svg
-                  className="absolute -bottom-5 right-2 h-6 w-12 text-border overflow-visible"
+                  className="absolute -bottom-5 right-2 h-6 w-30 text-border overflow-visible"
                   viewBox="0 0 48 24"
                   fill="none"
                   stroke="currentColor"
