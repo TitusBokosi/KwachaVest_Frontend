@@ -13,7 +13,8 @@ import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
-import GeneratingOtpPage from '@/pages/auth/GeneratingOtpPage';
+import VerifyEmailPage from '@/pages/auth/VerifyEmailPage';
+import VerifyPasswordResetOtpPage from '@/pages/auth/VerifyPasswordResetOtpPage';
 
 import DashboardPage from '@/pages/dashboard/DashboardPage';
 import DashboardHomePage from '@/features/dashboard/DashboardHomePage';
@@ -58,16 +59,20 @@ export const router = createBrowserRouter([
         element: <RegisterPage />,
       },
       {
-        path: '/auth/generating-otp',
-        element: <GeneratingOtpPage />,
-      },
-      {
         path: '/auth/forgot-password',
         element: <ForgotPasswordPage />,
       },
       {
         path: '/auth/reset-password',
         element: <ResetPasswordPage />,
+      },
+      {
+        path: '/auth/reset-password/verify',
+        element: <VerifyPasswordResetOtpPage />,
+      },
+      {
+        path: '/auth/verify-email',
+        element: <VerifyEmailPage />,
       },
     ],
   },

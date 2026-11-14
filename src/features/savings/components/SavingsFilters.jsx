@@ -18,6 +18,7 @@ export function SavingsFilters({ status, type, onStatusChange, onTypeChange }) {
           <SelectItem value="ALL">All Statuses</SelectItem>
 
           <SelectItem value="ACTIVE">Active</SelectItem>
+          <SelectItem value="COMPLETED">Completed</SelectItem>
 
           <SelectItem value="PAUSED">Paused</SelectItem>
 

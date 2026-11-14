@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { PaginationControls } from '@/components/common/PaginationControls';
+import { getPaginatedData } from '@/lib/pagination';
 import { useSavedPaymentMethods } from '@/features/payments/hooks/useSavedPaymentMethods';
 import { useDeleteSavedPaymentMethod } from '@/features/payments/hooks/useDeleteSavedPaymentMethod';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -19,8 +21,10 @@ import {
 } from '@/components/ui/alert-dialog';
 
 export default function SavedMethodsPage() {
-  const { data: response, isLoading } = useSavedPaymentMethods();
-  const savedMethods = response?.data || [];
+  const [page, setPage] = useState(1);
+  const { data: response, isLoading } = useSavedPaymentMethods(page);
+  const pageData = getPaginatedData(response);
+  const savedMethods = pageData.items;
 
   const deleteMutation = useDeleteSavedPaymentMethod();
 
@@ -153,6 +157,12 @@ export default function SavedMethodsPage() {
           })}
         </div>
       )}
+
+      <PaginationControls
+        page={pageData.page ?? page}
+        totalPages={pageData.totalPages ?? 0}
+        onPageChange={setPage}
+      />
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog

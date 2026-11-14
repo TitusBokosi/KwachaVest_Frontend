@@ -67,6 +67,13 @@ apiClient.interceptors.response.use(
       case 409:
         break;
 
+      case 429:
+        toast.error(
+          error.response.data?.message ||
+            'Too many requests. Please try again later.',
+        );
+        break;
+
       case 500:
         toast.error('Server error. Please try again later.');
         break;

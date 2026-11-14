@@ -21,6 +21,7 @@ export const changePasswordSchema = z
       .min(8, 'Password must be at least 8 characters long')
       .max(72, 'Password must be at most 72 characters long'),
     confirmNewPassword: z.string(),
+    otp: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your email'),
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
     message: 'Passwords do not match',

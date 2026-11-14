@@ -11,7 +11,7 @@ export function useLogoutAllDevices() {
   return useMutation({
     mutationFn: authApi.logoutAll,
 
-    onSettled: () => {
+    onSuccess: () => {
       clearAuth();
       navigate('/auth/login', { replace: true });
     },

@@ -5,6 +5,10 @@ export const useAuthStore = create((set) => ({
   accessToken: null,
   isBootstrapping: true,
 
+  startBootstrap: () => {
+    set({ isBootstrapping: true });
+  },
+
   setAuth: ({ user, accessToken }) => {
     set({ user, accessToken });
   },
@@ -21,6 +25,7 @@ export const useAuthStore = create((set) => ({
     set({
       user: null,
       accessToken: null,
+      isBootstrapping: false,
     });
   },
 

@@ -1,25 +1,30 @@
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSavedPaymentMethods } from '../hooks/useSavedPaymentMethods';
 import { useInitiateDeposit } from '../hooks/useInitiateDeposit';
 import { depositSchema } from '../schemas/paymentsSchemas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MalawiPhoneInput } from '@/components/common/MalawiPhoneInput';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { getPaginatedData } from '@/lib/pagination';
 import { Loader2 } from 'lucide-react';
 import tnmLogo from '@/assets/tnm-logo-02.png';
 import airtelLogo from '@/assets/airtel-logo-icon.png';
 
 export function DepositForm({ savingsAccountId, onSuccess }) {
-  const { data: savedMethodsResponse, isLoading: isLoadingSaved } =
-    useSavedPaymentMethods();
-  const savedMethods = savedMethodsResponse?.data || [];
+  const { data: savedMethodsResponse } = useSavedPaymentMethods(1, 100);
+  const savedMethods = useMemo(
+    () => getPaginatedData(savedMethodsResponse).items,
+    [savedMethodsResponse],
+  );
 
   const initiateDeposit = useInitiateDeposit();
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -149,19 +154,26 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
         <Label htmlFor="phoneNumber" className="text-sm font-semibold">
           Phone Number
         </Label>
-        <Input
-          id="phoneNumber"
-          type="text"
-          placeholder="e.g. +265888123456"
-          disabled={!selectedProvider}
-          className={cn(
-            errors.phoneNumber &&
-              'border-destructive focus-visible:ring-destructive',
+        <Controller
+          control={control}
+          name="phoneNumber"
+          render={({ field }) => (
+            <MalawiPhoneInput
+              id="phoneNumber"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              disabled={!selectedProvider}
+              className={cn(
+                errors.phoneNumber &&
+                  'border-destructive focus-visible:ring-destructive',
+              )}
+            />
           )}
-          {...register('phoneNumber')}
         />
         <p className="text-xs text-muted-foreground">
-          Format: 9-15 digits, optional leading + (e.g. +265...)
+          Enter your 9-digit Malawi number.
         </p>
         {errors.phoneNumber && (
           <p className="text-xs text-destructive mt-1">

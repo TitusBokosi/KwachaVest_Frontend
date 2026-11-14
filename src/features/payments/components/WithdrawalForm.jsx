@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useMemo, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useSavedPaymentMethods } from '../hooks/useSavedPaymentMethods';
 import { useInitiateWithdrawal } from '../hooks/useInitiateWithdrawal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MalawiPhoneInput } from '@/components/common/MalawiPhoneInput';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { getPaginatedData } from '@/lib/pagination';
 import { Loader2 } from 'lucide-react';
 import {
   WithdrawalBreakdownPreview,
@@ -30,8 +32,11 @@ export function WithdrawalForm({ account, onSuccess }) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [pendingData, setPendingData] = useState(null);
 
-  const { data: savedMethodsResponse } = useSavedPaymentMethods();
-  const savedMethods = savedMethodsResponse?.data || [];
+  const { data: savedMethodsResponse } = useSavedPaymentMethods(1, 100);
+  const savedMethods = useMemo(
+    () => getPaginatedData(savedMethodsResponse).items,
+    [savedMethodsResponse],
+  );
 
   const initiateWithdrawal = useInitiateWithdrawal();
 
@@ -63,6 +68,7 @@ export function WithdrawalForm({ account, onSuccess }) {
   });
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -211,19 +217,26 @@ export function WithdrawalForm({ account, onSuccess }) {
           <Label htmlFor="phoneNumber" className="text-sm font-semibold">
             Recipient Phone Number
           </Label>
-          <Input
-            id="phoneNumber"
-            type="text"
-            placeholder="e.g. +265888123456"
-            disabled={!selectedProvider}
-            className={cn(
-              errors.phoneNumber &&
-                'border-destructive focus-visible:ring-destructive',
+          <Controller
+            control={control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <MalawiPhoneInput
+                id="phoneNumber"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                disabled={!selectedProvider}
+                className={cn(
+                  errors.phoneNumber &&
+                    'border-destructive focus-visible:ring-destructive',
+                )}
+              />
             )}
-            {...register('phoneNumber')}
           />
           <p className="text-xs text-muted-foreground">
-            Format: 9-15 digits, optional leading + (e.g. +265...)
+            Enter your 9-digit Malawi number.
           </p>
           {errors.phoneNumber && (
             <p className="text-xs text-destructive mt-1">
@@ -258,7 +271,7 @@ export function WithdrawalForm({ account, onSuccess }) {
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground">
               {reviewDetails?.isEarly && reviewDetails.penaltyPercentage > 0
-                ? 'Early withdrawal warning: a 15% fee will be deducted because the savings target or maturity date has not been reached.'
+                ? `An early withdrawal penalty of ${reviewDetails.penaltyPercentage}% will be deducted because the savings target or maturity date has not been reached.`
                 : 'Please double check the withdrawal details before confirming.'}
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -18,4 +18,13 @@ export const accountApi = {
 
     return response.data;
   },
+
+  requestPasswordChangeOtp: async (data) => {
+    const response = await apiClient.post(
+      '/users/me/change-password/otp',
+      data,
+    );
+
+    return response.data;
+  },
 };

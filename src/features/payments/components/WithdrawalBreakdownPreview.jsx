@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 
-export const EARLY_FLEXIBLE_WITHDRAWAL_PENALTY_PERCENTAGE = 15;
+export const EARLY_FLEXIBLE_WITHDRAWAL_PENALTY_PERCENTAGE = 5;
 
 export function isEarlyWithdrawal(account) {
   if (account?.status === 'COMPLETED') {
@@ -85,7 +85,7 @@ export function WithdrawalBreakdownPreview({ amount, account }) {
             <div className="text-xs text-destructive/80 bg-destructive/10 p-2.5 rounded">
               You have not yet reached this account&apos;s{' '}
               {account.type === 'TIME_BASED' ? 'maturity date' : 'savings target'}.
-              A 15% early-withdrawal fee will be deducted.
+              A {penaltyPercentage}% early-withdrawal penalty will be deducted.
             </div>
           </>
         ) : null}

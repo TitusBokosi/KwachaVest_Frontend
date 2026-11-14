@@ -78,7 +78,7 @@ export default function AuthLayout() {
               <img
                 src={currentSlide.image}
                 alt={currentSlide.alt}
-                className="h-full w-full object-cover dark:brightness-[0.4] dark:grayscale"
+                className="h-full w-full object-cover dark:brightness-[0.7]"
               />
             </motion.div>
 

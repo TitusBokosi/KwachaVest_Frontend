@@ -11,14 +11,20 @@ import { Input } from '@/components/ui/input';
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 
 import { loginSchema } from '@/features/auth/schemas/authSchemas';
 import { useLogin } from '@/features/auth/hooks/useLogin';
+import { PasswordInput } from '@/components/common/PasswordInput';
+import { authFlowStorage } from '@/features/auth/utils/authFlowStorage';
 
 export function LoginForm({ className, ...props }) {
   const loginMutation = useLogin();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
+  const [verificationRequired, setVerificationRequired] = useState(false);
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('session') === 'expired';
   const returnTo = searchParams.get('redirect') || '/dashboard';
@@ -42,26 +48,15 @@ export function LoginForm({ className, ...props }) {
       navigate(returnTo || '/dashboard', { replace: true });
     } catch (error) {
       const response = error.response?.data;
-
-      if (response?.code === 'EMAIL_UNVERIFIED') {
-        const email = response.details?.email;
-        // Navigate to generating OTP page so UI can show progress while OTP is prepared
-        navigate(
-          `/auth/generating-otp?email=${encodeURIComponent(email || '')}`,
-          { replace: true },
-        );
-        return;
-      }
-
-      if (response?.code === 'INVALID_IDENTIFIER') {
-        setError('identifier', { message: response.message });
-        return;
-      }
-
-      if (response?.code === 'INVALID_PASSWORD') {
-        setError('password', { message: response.message });
-        return;
-      }
+      const needsVerification = /verify your email/i.test(
+        response?.message || '',
+      );
+      setVerificationRequired(needsVerification);
+      setUnverifiedEmail(
+        needsVerification && values.identifier.includes('@')
+          ? values.identifier.trim()
+          : '',
+      );
 
       setError('root', {
         message: response?.message || 'Unable to sign in. Please try again.',
@@ -83,9 +78,50 @@ export function LoginForm({ className, ...props }) {
             </p>
           )}
 
+          {location.state?.registrationSuccess && (
+            <p className="mb-4 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-200">
+              Your email is verified. Sign in to continue.
+            </p>
+          )}
+
+          {location.state?.verificationRequired && (
+            <p className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
+              Verify your email before signing in.{' '}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => {
+                  if (location.state.email) {
+                    authFlowStorage.setVerificationEmail(location.state.email);
+                  }
+                  navigate('/auth/verify-email');
+                }}
+              >
+                Verify email
+              </button>
+            </p>
+          )}
+
           {errors.root && (
             <p className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {errors.root.message}
+            </p>
+          )}
+
+          {verificationRequired && (
+            <p className="mb-4 text-sm text-amber-900 dark:text-amber-100">
+              <button
+                type="button"
+                className="underline"
+                onClick={() => {
+                  if (unverifiedEmail) {
+                    authFlowStorage.setVerificationEmail(unverifiedEmail);
+                  }
+                  navigate('/auth/verify-email');
+                }}
+              >
+                Verify your email address
+              </button>
             </p>
           )}
 
@@ -125,9 +161,9 @@ export function LoginForm({ className, ...props }) {
                   </a>
                 </div>
 
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
+                  autoComplete="current-password"
                   {...register('password')}
                 />
               </Field>

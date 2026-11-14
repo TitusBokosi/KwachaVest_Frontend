@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownLeft, ArrowUpRight, ReceiptText } from 'lucide-react';
 
+import { PaginationControls } from '@/components/common/PaginationControls';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -12,11 +14,109 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 import { useTransactions } from '@/features/transactions/hooks/useTransactions';
+import { useSavingsAccounts } from '@/features/savings/hooks/useSavingsAccounts';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { getPaginatedData } from '@/lib/pagination';
 
 export default function TransactionsPage() {
-  const { data, isLoading, isError, error } = useTransactions();
+  const [page, setPage] = useState(1);
+  const [type, setType] = useState('');
+  const [status, setStatus] = useState('');
+  const [savingsAccountId, setSavingsAccountId] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const { data: accountsResponse } = useSavingsAccounts({
+    page: 1,
+    pageSize: 100,
+  });
+  const accounts = getPaginatedData(accountsResponse).items;
+  const { data, isLoading, isError, error } = useTransactions({
+    page,
+    pageSize: 20,
+    ...(type && { type }),
+    ...(status && { status }),
+    ...(savingsAccountId && { savingsAccountId }),
+    ...(from && { from: new Date(`${from}T00:00:00`).toISOString() }),
+    ...(to && { to: new Date(`${to}T23:59:59`).toISOString() }),
+  });
+  const pageData = getPaginatedData(data);
+  const transactions = pageData.items;
+  const hasFilters = Boolean(
+    type || status || savingsAccountId || from || to,
+  );
+
+  const filters = (
+    <div className="flex flex-wrap gap-3">
+      <select
+        aria-label="Filter by transaction type"
+        value={type}
+        onChange={(event) => {
+          setType(event.target.value);
+          setPage(1);
+        }}
+        className="h-10 rounded-md border bg-background px-3 text-sm"
+      >
+        <option value="">All types</option>
+        <option value="DEPOSIT">Deposits</option>
+        <option value="WITHDRAWAL">Withdrawals</option>
+      </select>
+      <select
+        aria-label="Filter by transaction status"
+        value={status}
+        onChange={(event) => {
+          setStatus(event.target.value);
+          setPage(1);
+        }}
+        className="h-10 rounded-md border bg-background px-3 text-sm"
+      >
+        <option value="">All statuses</option>
+        {['PENDING', 'PROCESSING', 'SUCCESS', 'FAILED', 'REVERSED'].map(
+          (value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ),
+        )}
+      </select>
+      <select
+        aria-label="Filter by savings account"
+        value={savingsAccountId}
+        onChange={(event) => {
+          setSavingsAccountId(event.target.value);
+          setPage(1);
+        }}
+        className="h-10 rounded-md border bg-background px-3 text-sm"
+      >
+        <option value="">All accounts</option>
+        {accounts.map((account) => (
+          <option key={account.id} value={account.id}>
+            {account.name}
+          </option>
+        ))}
+      </select>
+      <input
+        aria-label="From date"
+        type="date"
+        value={from}
+        onChange={(event) => {
+          setFrom(event.target.value);
+          setPage(1);
+        }}
+        className="h-10 rounded-md border bg-background px-3 text-sm"
+      />
+      <input
+        aria-label="To date"
+        type="date"
+        value={to}
+        onChange={(event) => {
+          setTo(event.target.value);
+          setPage(1);
+        }}
+        className="h-10 rounded-md border bg-background px-3 text-sm"
+      />
+    </div>
+  );
 
   if (isLoading) {
     return (
@@ -49,8 +149,6 @@ export default function TransactionsPage() {
     );
   }
 
-  const transactions = data?.data ?? [];
-
   if (transactions.length === 0) {
     return (
       <div className=" py-6 ">
@@ -64,14 +162,24 @@ export default function TransactionsPage() {
           </p>
         </div>
 
+        {filters}
         <EmptyState
-          title="No transactions yet"
-          description="Your savings transactions will appear here once you start using your accounts."
-          action={
+          title={hasFilters ? 'No transactions match these filters' : 'No transactions yet'}
+          description={
+            hasFilters
+              ? 'Try changing or clearing the selected filters.'
+              : 'Your savings transactions will appear here once you start using your accounts.'
+          }
+          action={!hasFilters && (
             <Button asChild>
               <Link to="/dashboard/savings">View Savings Accounts</Link>
             </Button>
-          }
+          )}
+        />
+        <PaginationControls
+          page={pageData.page ?? page}
+          totalPages={pageData.totalPages ?? 0}
+          onPageChange={setPage}
         />
       </div>
     );
@@ -95,6 +203,8 @@ export default function TransactionsPage() {
           <Link to="/dashboard/savings">View Savings Accounts</Link>
         </Button>
       </div>
+
+      {filters}
 
       {/* Transactions */}
       <Card className="w-full min-w-0">
@@ -179,6 +289,11 @@ export default function TransactionsPage() {
           </div>
         </CardContent>
       </Card>
+      <PaginationControls
+        page={pageData.page ?? page}
+        totalPages={pageData.totalPages ?? 0}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

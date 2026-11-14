@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,14 +14,18 @@ import {
 import { profileSchema } from '../schemas/accountSchemas';
 import { useProfile } from '../hooks/useProfile';
 import { useUpdateProfile } from '../hooks/useUpdateProfile';
+import { MalawiPhoneInput } from '@/components/common/MalawiPhoneInput';
+import { authFlowStorage } from '@/features/auth/utils/authFlowStorage';
 
 export function ProfileForm() {
+  const navigate = useNavigate();
   const { data, isLoading, isError } = useProfile();
   const updateProfile = useUpdateProfile();
 
   const profile = data?.data;
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -72,6 +77,10 @@ export function ProfileForm() {
           email: response.data.email ?? '',
           phoneNumber: response.data.phoneNumber ?? '',
         });
+        if (response.data.isEmailVerified === false) {
+          authFlowStorage.setVerificationEmail(response.data.email);
+          navigate('/auth/verify-email');
+        }
       },
       onError: (error) => {
         if (error.response?.status !== 409) {
@@ -139,7 +148,19 @@ export function ProfileForm() {
 
         <Field>
           <FieldLabel htmlFor="phoneNumber">Phone number</FieldLabel>
-          <Input id="phoneNumber" {...register('phoneNumber')} />
+          <Controller
+            control={control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <MalawiPhoneInput
+                id="phoneNumber"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+              />
+            )}
+          />
           {errors.phoneNumber && (
             <p className="text-sm text-destructive">
               {errors.phoneNumber.message}

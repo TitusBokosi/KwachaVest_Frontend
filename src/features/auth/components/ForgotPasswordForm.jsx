@@ -17,6 +17,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { forgotPasswordSchema } from '@/features/auth/schemas/authSchemas';
 import { useForgotPassword } from '@/features/auth/hooks/useForgotPassword';
+import { authFlowStorage } from '@/features/auth/utils/authFlowStorage';
 import { Link, useNavigate } from 'react-router-dom';
 
 export function ForgotPasswordForm({ className, ...props }) {
@@ -35,8 +36,10 @@ export function ForgotPasswordForm({ className, ...props }) {
   });
 
   const onSubmit = async (values) => {
+    authFlowStorage.clearPasswordResetToken();
     await forgotPasswordMutation.mutateAsync(values);
-    navigate(`/auth/reset-password?email=${encodeURIComponent(values.email)}`);
+    authFlowStorage.setPasswordResetEmail(values.email);
+    navigate('/auth/reset-password/verify');
   };
 
   return (

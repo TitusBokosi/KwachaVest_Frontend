@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { bootstrapAuthSession, performSilentRefresh } from '@/lib/auth-refresh';
 import { useAuthStore } from '@/features/auth/stores/authStore';
+import { handleSessionExpired } from '@/lib/session-expired';
 
 export function AuthBootstrap({ children }) {
   useEffect(() => {
@@ -13,7 +14,7 @@ export function AuthBootstrap({ children }) {
         try {
           await performSilentRefresh();
         } catch {
-          // ignore; expired session will be handled by the auth gate
+          handleSessionExpired();
         }
       }
     };

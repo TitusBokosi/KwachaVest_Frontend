@@ -5,8 +5,8 @@ export async function getMobileMoneyOperators() {
   return response.data;
 }
 
-export async function getSavedPaymentMethods() {
-  const response = await apiClient.get('/payments/saved-methods');
+export async function getSavedPaymentMethods(params = {}) {
+  const response = await apiClient.get('/payments/saved-methods', { params });
   return response.data;
 }
 

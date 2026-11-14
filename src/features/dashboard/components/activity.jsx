@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { getPaginatedData } from '@/lib/pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useTransactions } from '@/features/transactions/hooks/useTransactions';
 import TransactionItem from './Transaction';
@@ -11,7 +9,7 @@ import TransactionItem from './Transaction';
 export function Activity() {
   const { data, isLoading, isError } = useTransactions();
 
-  const transactions = (data?.data ?? []).slice(0, 10);
+  const transactions = getPaginatedData(data).items.slice(0, 10);
 
   if (isError) {
     return null;

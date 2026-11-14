@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { PaginationControls } from '@/components/common/PaginationControls';
+import { getPaginatedData } from '@/lib/pagination';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,10 +27,12 @@ function formatDate(value) {
 
 export function SessionsList() {
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { data, isLoading, isError } = useSessions();
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError } = useSessions(page);
   const logoutAll = useLogoutAllDevices();
 
-  const sessions = data?.data ?? [];
+  const pageData = getPaginatedData(data);
+  const sessions = pageData.items;
 
   const handleLogoutAll = () => {
     logoutAll.mutate();
@@ -82,6 +86,12 @@ export function SessionsList() {
       >
         Log out of all devices
       </Button>
+
+      <PaginationControls
+        page={pageData.page ?? page}
+        totalPages={pageData.totalPages ?? 0}
+        onPageChange={setPage}
+      />
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>

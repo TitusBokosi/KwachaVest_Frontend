@@ -9,7 +9,7 @@ export const getMyTransactions = async (params = {}) => {
 };
 
 export const getMyTransactionById = async (id) => {
-  const response = await apiClient.get(`/transactions/me/${id}`);
+  const response = await apiClient.get(`/transactions/${id}`);
 
   return response.data;
 };

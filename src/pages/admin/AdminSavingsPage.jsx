@@ -1,22 +1,33 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { PaginationControls } from '@/components/common/PaginationControls';
+import { getPaginatedData } from '@/lib/pagination';
 import { ROUTES } from '@/constants/Routes';
 
 import { useAdminSavingsAccounts } from '@/features/admin/hooks/useAdminSavings';
 
 export default function AdminSavingsPage() {
+  const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
   const [type, setType] = useState('ALL');
+  const [userId, setUserId] = useState('');
+  const [userIdInput, setUserIdInput] = useState('');
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, error } = useAdminSavingsAccounts({
+    page,
+    pageSize: 20,
     ...(status !== 'ALL' && { status }),
     ...(type !== 'ALL' && { type }),
+    ...(userId.trim() && { userId: userId.trim() }),
+    ...(search.trim() && { q: search.trim() }),
   });
 
   if (isLoading) {
@@ -35,7 +46,8 @@ export default function AdminSavingsPage() {
     );
   }
 
-  const accounts = extractItems(data);
+  const pageData = getPaginatedData(data);
+  const accounts = pageData.items;
 
   return (
     <div className="w-full min-w-0 space-y-6 ">
@@ -51,9 +63,39 @@ export default function AdminSavingsPage() {
 
       {/* Filters */}
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
+        <Input
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
+          placeholder="Search account or owner"
+          aria-label="Search savings accounts"
+          className="sm:max-w-xs"
+        />
+        <Input
+          value={userIdInput}
+          onChange={(event) => setUserIdInput(event.target.value)}
+          placeholder="Filter by user ID"
+          aria-label="Filter savings accounts by user ID"
+          className="sm:max-w-xs"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setUserId(userIdInput.trim());
+            setPage(1);
+          }}
+        >
+          Apply user filter
+        </Button>
         <select
           value={status}
-          onChange={(event) => setStatus(event.target.value)}
+          onChange={(event) => {
+            setStatus(event.target.value);
+            setPage(1);
+          }}
           className="h-10 w-full rounded-md border bg-background px-3 text-sm sm:w-auto"
         >
           <option value="ALL">All statuses</option>
@@ -66,7 +108,10 @@ export default function AdminSavingsPage() {
 
         <select
           value={type}
-          onChange={(event) => setType(event.target.value)}
+          onChange={(event) => {
+            setType(event.target.value);
+            setPage(1);
+          }}
           className="h-10 w-full rounded-md border bg-background px-3 text-sm sm:w-auto"
         >
           <option value="ALL">All types</option>
@@ -134,38 +179,26 @@ export default function AdminSavingsPage() {
                       </p>
                     </div>
                   </div>
+                  <div className="min-w-0 text-sm">
+                    <p className="text-xs text-muted-foreground">Owner</p>
+                    <p className="truncate">{account.user?.fullName ?? '—'}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {account.user?.email ?? account.userId}
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             </Link>
           ))}
         </div>
       )}
+      <PaginationControls
+        page={pageData.page ?? page}
+        totalPages={pageData.totalPages ?? 0}
+        onPageChange={setPage}
+      />
     </div>
   );
-}
-
-function extractItems(response) {
-  if (Array.isArray(response)) {
-    return response;
-  }
-
-  if (Array.isArray(response?.data)) {
-    return response.data;
-  }
-
-  if (Array.isArray(response?.data?.data)) {
-    return response.data.data;
-  }
-
-  if (Array.isArray(response?.data?.items)) {
-    return response.data.items;
-  }
-
-  if (Array.isArray(response?.items)) {
-    return response.items;
-  }
-
-  return [];
 }
 
 function formatType(type) {

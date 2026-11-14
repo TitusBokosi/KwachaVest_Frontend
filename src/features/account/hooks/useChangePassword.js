@@ -12,3 +12,13 @@ export function useChangePassword() {
     },
   });
 }
+
+export function useRequestPasswordChangeOtp() {
+  return useMutation({
+    mutationFn: accountApi.requestPasswordChangeOtp,
+
+    onSuccess: () => {
+      toast.success('A verification code has been sent to your email.');
+    },
+  });
+}

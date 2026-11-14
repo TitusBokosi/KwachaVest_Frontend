@@ -2,21 +2,32 @@ import { useState } from 'react';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { PaginationControls } from '@/components/common/PaginationControls';
 
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { getPaginatedData } from '@/lib/pagination';
 
 import { useAuditLogs } from '@/features/admin/hooks/useAuditLogs';
 
 export default function AdminAuditLogsPage() {
+  const [userId, setUserId] = useState('');
+  const [userIdInput, setUserIdInput] = useState('');
   const [action, setAction] = useState('');
   const [entityType, setEntityType] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, error } = useAuditLogs({
+    ...(userId.trim() && { userId: userId.trim() }),
     ...(action.trim() && { action: action.trim() }),
     ...(entityType.trim() && {
       entityType: entityType.trim(),
     }),
-    page: 1,
+    ...(from && { from: new Date(`${from}T00:00:00`).toISOString() }),
+    ...(to && { to: new Date(`${to}T23:59:59`).toISOString() }),
+    page,
     pageSize: 50,
   });
 
@@ -36,7 +47,8 @@ export default function AdminAuditLogsPage() {
     );
   }
 
-  const logs = extractItems(data);
+  const pageData = getPaginatedData(data);
+  const logs = pageData.items;
 
   return (
     <div className="w-full min-w-0 space-y-6 ">
@@ -52,17 +64,58 @@ export default function AdminAuditLogsPage() {
 
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
         <input
+          value={userIdInput}
+          onChange={(event) => setUserIdInput(event.target.value)}
+          placeholder="Filter by user ID"
+          className="h-10 w-full rounded-md border bg-background px-3 text-sm sm:max-w-xs"
+        />
+        <Button
+          variant="outline"
+          onClick={() => {
+            setUserId(userIdInput.trim());
+            setPage(1);
+          }}
+        >
+          Apply user filter
+        </Button>
+        <input
           value={action}
-          onChange={(event) => setAction(event.target.value)}
+          onChange={(event) => {
+            setAction(event.target.value);
+            setPage(1);
+          }}
           placeholder="Filter by action"
           className="h-10 w-full rounded-md border bg-background px-3 text-sm sm:max-w-xs"
         />
 
         <input
           value={entityType}
-          onChange={(event) => setEntityType(event.target.value)}
+          onChange={(event) => {
+            setEntityType(event.target.value);
+            setPage(1);
+          }}
           placeholder="Filter by entity type"
           className="h-10 w-full rounded-md border bg-background px-3 text-sm sm:max-w-xs"
+        />
+        <input
+          type="date"
+          aria-label="Audit log from date"
+          value={from}
+          onChange={(event) => {
+            setFrom(event.target.value);
+            setPage(1);
+          }}
+          className="h-10 rounded-md border bg-background px-3 text-sm"
+        />
+        <input
+          type="date"
+          aria-label="Audit log to date"
+          value={to}
+          onChange={(event) => {
+            setTo(event.target.value);
+            setPage(1);
+          }}
+          className="h-10 rounded-md border bg-background px-3 text-sm"
         />
       </div>
 
@@ -113,33 +166,15 @@ export default function AdminAuditLogsPage() {
           ))}
         </div>
       )}
+      <PaginationControls
+        page={pageData.page ?? page}
+        totalPages={pageData.totalPages ?? 0}
+        onPageChange={setPage}
+      />
     </div>
   );
 }
 
-function extractItems(response) {
-  if (Array.isArray(response)) {
-    return response;
-  }
-
-  if (Array.isArray(response?.data)) {
-    return response.data;
-  }
-
-  if (Array.isArray(response?.data?.data)) {
-    return response.data.data;
-  }
-
-  if (Array.isArray(response?.data?.items)) {
-    return response.data.items;
-  }
-
-  if (Array.isArray(response?.items)) {
-    return response.items;
-  }
-
-  return [];
-}
 
 function formatDate(value) {
   if (!value) return '—';

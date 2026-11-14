@@ -13,10 +13,15 @@ export const authApi = {
     return response.data;
   },
 
-  otpStatus: async (email) => {
-    const response = await apiClient.get('/auth/otp-status', {
-      params: { email },
-    });
+  verifyEmail: async (data) => {
+    const response = await apiClient.post('/auth/verify-email', data);
+
+    return response.data;
+  },
+
+  resendVerification: async (data) => {
+    const response = await apiClient.post('/auth/resend-verification', data);
+
     return response.data;
   },
 
@@ -26,26 +31,14 @@ export const authApi = {
     return response.data;
   },
 
-  verifyResetOtp: async (data) => {
-    const response = await apiClient.post('/auth/verify-reset-otp', data);
-
-    return response.data;
-  },
-
-  resendSignupOtp: async (email) => {
-    const response = await apiClient.post('/auth/resend-signup-otp', { email });
-
-    return response.data;
-  },
-
-  verifySignupOtp: async (data) => {
-    const response = await apiClient.post('/auth/verify-signup-otp', data);
-
-    return response.data;
-  },
-
   resetPassword: async (data) => {
     const response = await apiClient.post('/auth/reset-password', data);
+
+    return response.data;
+  },
+
+  verifyPasswordResetOtp: async (data) => {
+    const response = await apiClient.post('/auth/verify-reset-otp', data);
 
     return response.data;
   },
@@ -62,8 +55,8 @@ export const authApi = {
     return response.data;
   },
 
-  getSessions: async () => {
-    const response = await apiClient.get('/auth/sessions');
+  getSessions: async (params = {}) => {
+    const response = await apiClient.get('/auth/sessions', { params });
 
     return response.data;
   },

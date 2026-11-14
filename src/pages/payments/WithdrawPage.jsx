@@ -221,7 +221,7 @@ export default function WithdrawPage() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               We're processing your withdrawal of{' '}
               <span className="font-semibold text-foreground">
-                MWK {transaction?.amount?.toLocaleString()}
+                MWK {Number(transaction?.amount ?? 0).toLocaleString()}
               </span>{' '}
               to{' '}
               <span className="font-semibold text-foreground">
@@ -420,7 +420,7 @@ export default function WithdrawPage() {
               <span className="text-xs text-muted-foreground block">Withdrawal Policy</span>
               <span className="font-semibold text-foreground capitalize">
                 {account.withdrawalPolicy.toLowerCase()}
-                {account.withdrawalPolicy === 'FLEXIBLE' && ' (15% early-withdrawal fee)'}
+                {account.withdrawalPolicy === 'FLEXIBLE' && ' (5% early-withdrawal penalty)'}
               </span>
               {targetDetail && (
                 <span className="text-xs text-muted-foreground block mt-1">{targetDetail}</span>

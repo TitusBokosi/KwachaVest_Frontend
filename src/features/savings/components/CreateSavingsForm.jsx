@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
@@ -220,7 +219,7 @@ export function CreateSavingsForm({ type: initialType = null }) {
   const isFinalStep = step === 4;
 
   return (
-    <Card className="max-w-2xl border-border/60 shadow-sm">
+    <div className="max-w-2xl border-border/60 shadow-sm">
       <CardHeader className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -393,7 +392,7 @@ export function CreateSavingsForm({ type: initialType = null }) {
 
                     <p className="text-sm text-muted-foreground">
                       {policy === 'FLEXIBLE'
-                        ? 'You shall be charged with 15% everytime you make a withdraw before maturity'
+                        ? 'You can withdraw early, with a 5% penalty deducted from the payout.'
                         : 'Withdrawals remain restricted until the target or maturity date is reached.'}
                     </p>
                   </button>
@@ -503,6 +502,6 @@ export function CreateSavingsForm({ type: initialType = null }) {
           )}
         </div>
       </CardContent>
-    </Card>
+    </div>
   );
 }

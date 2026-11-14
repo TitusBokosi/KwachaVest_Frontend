@@ -1,10 +1,25 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useSavingsAccount } from '@/features/savings/hooks/useSavingsAccount';
+import { usePauseResumeCancel } from '@/features/savings/hooks/usePauseResumeCancel';
+import { savingsApi } from '@/features/savings/api/savingsApi';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 import { SavingsStatusBadge } from '@/features/savings/components/SavingsStatusBadge';
 import { ROUTES } from '@/constants/Routes';
@@ -15,10 +30,23 @@ import TransactionItem from '@/features/dashboard/components/Transaction';
 export default function SavingsDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data, isLoading } = useSavingsAccount(id);
 
   const [timeRemaining, setTimeRemaining] = useState(null);
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [name, setName] = useState('');
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+  const accountActions = usePauseResumeCancel();
+  const renameAccount = useMutation({
+    mutationFn: (updatedName) => savingsApi.updateSavingsName({ id, name: updatedName }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savings-account', id] });
+      queryClient.invalidateQueries({ queryKey: ['savings-accounts'] });
+      setIsRenaming(false);
+    },
+  });
 
   const account = data?.data;
 
@@ -85,18 +113,61 @@ export default function SavingsDetailPage() {
   }
 
   const progress = target
-    ? Math.min((account.balance / target) * 100, 100)
+    ? Math.min((Number(account.balance) / Number(target)) * 100, 100)
     : null;
+  const canRename = !['CANCELLED', 'COMPLETED'].includes(account.status);
+  const canCancel = ['ACTIVE', 'PAUSED'].includes(account.status);
+  const hasZeroBalance = Number(account.balance) <= 0;
+
+  const saveName = (event) => {
+    event.preventDefault();
+    const updatedName = name.trim();
+    if (updatedName) {
+      renameAccount.mutate(updatedName);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <Card className="px-4">
         <CardTitle>
           <div className=" flex items-center justify-between w-full ">
-            <h1 className="text-xl font-bold ">{account.name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold ">{account.name}</h1>
+              {canRename && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setName(account.name);
+                    setIsRenaming((current) => !current);
+                  }}
+                >
+                  {isRenaming ? 'Close rename' : 'Rename'}
+                </Button>
+              )}
+            </div>
             <SavingsStatusBadge status={account.status} />
           </div>
         </CardTitle>
+        {isRenaming && (
+          <form onSubmit={saveName} className="my-4 flex items-end gap-2">
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="savings-name">Account name</Label>
+              <Input
+                id="savings-name"
+                value={name}
+                maxLength={100}
+                onChange={(event) => setName(event.target.value)}
+                required
+              />
+            </div>
+            <Button type="submit" disabled={renameAccount.isPending}>
+              {renameAccount.isPending ? 'Saving...' : 'Save name'}
+            </Button>
+          </form>
+        )}
         <CardContent className="text-center">
           <p>current balance</p>
           <p className="text-4xl font-bold">
@@ -137,30 +208,57 @@ export default function SavingsDetailPage() {
             </div>
           )}
           <div className="flex items-center justify-center mt-5 gap-3">
-            <Button
-              onClick={() => navigate(ROUTES.DEPOSIT(id))}
-              className="flex flex-col w-fit justify-center bg-card hover:bg-transparent text-primary  h-fit items-center border-0"
-            >
-              <div className=" rounded-full flex items-center justify-center gap-2 p-2 px-4 bg-primary text-white hover:bg-primary/90">
-                <ArrowDownLeft className="stroke-2"></ArrowDownLeft>
-
-                <p>Deposit</p>
-              </div>
-            </Button>
-
-            {account.status !== 'FROZEN' && (
+            {account.status === 'ACTIVE' && (
+              <Button
+                onClick={() => navigate(ROUTES.DEPOSIT(id))}
+                className="flex items-center gap-2"
+              >
+                <ArrowDownLeft className="stroke-2" />
+                Deposit
+              </Button>
+            )}
+            {!['FROZEN', 'CANCELLED'].includes(account.status) && (
               <Button
                 onClick={() => navigate(ROUTES.WITHDRAW(id))}
-                className="flex flex-col h-fit  w-fit justify-center text-primary bg-card items-center border-0 hover:bg-transparent"
+                className="flex items-center gap-2"
               >
-                <div className="p-2 px-4 rounded-full flex gap-2 justify-center items-center  w-fit bg-primary text-white hover:bg-primary/90">
-                  <p>Withdraw</p>
-
-                  <ArrowUpRight className="stroke-2"></ArrowUpRight>
-                </div>
+                Withdraw
+                <ArrowUpRight className="stroke-2" />
+              </Button>
+            )}
+            {account.status === 'ACTIVE' && (
+              <Button
+                variant="outline"
+                onClick={() => accountActions.pause.mutate(id)}
+                disabled={accountActions.pause.isPending}
+              >
+                Pause
+              </Button>
+            )}
+            {account.status === 'PAUSED' && (
+              <Button
+                variant="outline"
+                onClick={() => accountActions.resume.mutate(id)}
+                disabled={accountActions.resume.isPending}
+              >
+                Resume
+              </Button>
+            )}
+            {canCancel && (
+              <Button
+                variant="destructive"
+                disabled={!hasZeroBalance}
+                onClick={() => setIsCancelDialogOpen(true)}
+              >
+                Cancel account
               </Button>
             )}
           </div>
+          {canCancel && !hasZeroBalance && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Withdraw the full balance before cancelling this account.
+            </p>
+          )}
         </CardContent>{' '}
       </Card>
 
@@ -185,6 +283,34 @@ export default function SavingsDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={isCancelDialogOpen}
+        onOpenChange={setIsCancelDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel this savings account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cancellation is permanent. The account must have a zero balance
+              before it can be cancelled.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep account</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() =>
+                accountActions.cancel.mutate(id, {
+                  onSuccess: () => setIsCancelDialogOpen(false),
+                })
+              }
+              disabled={accountActions.cancel.isPending || !hasZeroBalance}
+            >
+              Cancel account
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -1,10 +1,18 @@
 import { useMemo } from 'react';
-import { useSavingsAccounts } from '@/features/savings/hooks/useSavingsAccounts';
+import { useQuery } from '@tanstack/react-query';
+import { savingsApi } from '@/features/savings/api/savingsApi';
 
 export function useDashboardOverview() {
-  const { data, isLoading, isError, error, refetch } = useSavingsAccounts();
-
-  const accounts = data?.data ?? [];
+  const {
+    data: accounts = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['dashboard-savings-accounts'],
+    queryFn: () => savingsApi.getAllSavingsAccounts(),
+  });
 
   const overview = useMemo(() => {
     const totalBalance = accounts.reduce(

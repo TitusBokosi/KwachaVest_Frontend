@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { PaginationControls } from '@/components/common/PaginationControls';
+import { getPaginatedData } from '@/lib/pagination';
 
 import {
   useAdminUsers,
@@ -17,13 +19,16 @@ import {
 export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('ALL');
+  const [createdAfter, setCreatedAfter] = useState('');
   const [page, setPage] = useState(1);
 
   const pageSize = 10;
+  const isSearching = search.trim().length > 0;
 
   const listParams = {
     page,
     pageSize,
+    ...(!isSearching && createdAfter && { createdAfter }),
     ...(activeFilter !== 'ALL' && {
       isActive: activeFilter === 'ACTIVE',
     }),
@@ -39,15 +44,12 @@ export default function AdminUsersPage() {
 
   const { deactivate, reactivate, updateRole } = useAdminUserActions();
 
-  const isSearching = search.trim().length > 0;
-
   const query = isSearching ? searchQuery : usersQuery;
 
   const response = query.data;
 
-  const users = response?.data ?? response?.results ?? response?.items ?? [];
-
-  const pagination = response?.pagination ?? {};
+  const pagination = getPaginatedData(response);
+  const users = pagination.items;
 
   const handleDeactivate = (id) => {
     deactivate.mutate(id);
@@ -76,7 +78,7 @@ export default function AdminUsersPage() {
           Manage KwachaVest users and their accounts.
         </p>
       </div>
-      {/* Filters */}{' '}
+      {/* Filters */}
       <CardContent className="p-4">
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
           <div className="relative min-w-0 flex-1">
@@ -93,37 +95,51 @@ export default function AdminUsersPage() {
             />
           </div>
 
-          <div className="flex gap-2">
-            <Button
-              variant={activeFilter === 'ALL' ? 'default' : 'outline'}
-              onClick={() => {
-                setActiveFilter('ALL');
-                setPage(1);
-              }}
-            >
-              All
-            </Button>
+          {!isSearching && (
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Input
+                type="date"
+                aria-label="Users created on or after"
+                value={createdAfter}
+                onChange={(event) => {
+                  setCreatedAfter(event.target.value);
+                  setPage(1);
+                }}
+                className="sm:w-auto"
+              />
+              <div className="flex gap-2">
+                <Button
+                  variant={activeFilter === 'ALL' ? 'default' : 'outline'}
+                  onClick={() => {
+                    setActiveFilter('ALL');
+                    setPage(1);
+                  }}
+                >
+                  All
+                </Button>
 
-            <Button
-              variant={activeFilter === 'ACTIVE' ? 'default' : 'outline'}
-              onClick={() => {
-                setActiveFilter('ACTIVE');
-                setPage(1);
-              }}
-            >
-              Active
-            </Button>
+                <Button
+                  variant={activeFilter === 'ACTIVE' ? 'default' : 'outline'}
+                  onClick={() => {
+                    setActiveFilter('ACTIVE');
+                    setPage(1);
+                  }}
+                >
+                  Active
+                </Button>
 
-            <Button
-              variant={activeFilter === 'INACTIVE' ? 'default' : 'outline'}
-              onClick={() => {
-                setActiveFilter('INACTIVE');
-                setPage(1);
-              }}
-            >
-              Inactive
-            </Button>
-          </div>
+                <Button
+                  variant={activeFilter === 'INACTIVE' ? 'default' : 'outline'}
+                  onClick={() => {
+                    setActiveFilter('INACTIVE');
+                    setPage(1);
+                  }}
+                >
+                  Inactive
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </CardContent>
       {/* Users */}
@@ -223,31 +239,11 @@ export default function AdminUsersPage() {
         </CardContent>
       </Card>
       {/* Pagination */}
-      {pagination.totalPages > 1 && (
-        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-          <p className="text-sm text-muted-foreground">
-            Page {pagination.page} of {pagination.totalPages}
-          </p>
-
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              disabled={page <= 1}
-              onClick={() => setPage((current) => current - 1)}
-            >
-              Previous
-            </Button>
-
-            <Button
-              variant="outline"
-              disabled={page >= pagination.totalPages}
-              onClick={() => setPage((current) => current + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <PaginationControls
+        page={pagination.page ?? page}
+        totalPages={pagination.totalPages ?? 0}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

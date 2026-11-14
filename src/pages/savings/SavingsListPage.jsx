@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import { PaginationControls } from '@/components/common/PaginationControls';
+import { getPaginatedData } from '@/lib/pagination';
 
 import { Button } from '@/components/ui/button';
 
@@ -16,8 +18,11 @@ import { ROUTES } from '@/constants/Routes';
 export default function SavingsListPage() {
   const [status, setStatus] = useState('ALL');
   const [type, setType] = useState('ALL');
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, error } = useSavingsAccounts({
+    page,
+    pageSize: 20,
     ...(status !== 'ALL' && { status }),
     ...(type !== 'ALL' && { type }),
   });
@@ -41,7 +46,9 @@ export default function SavingsListPage() {
     );
   }
 
-  const accounts = data?.data ?? [];
+  const pageData = getPaginatedData(data);
+  const accounts = pageData.items;
+  const hasFilters = status !== 'ALL' || type !== 'ALL';
 
   return (
     <main className="w-full min-w-0 max-w-full overflow-x-hidden">
@@ -65,20 +72,43 @@ export default function SavingsListPage() {
           )}
         </div>
 
+        <div className="mt-4">
+          <SavingsFilters
+            status={status}
+            type={type}
+            onStatusChange={(value) => {
+              setStatus(value);
+              setPage(1);
+            }}
+            onTypeChange={(value) => {
+              setType(value);
+              setPage(1);
+            }}
+          />
+        </div>
+
         {/* Accounts */}
         <div className="mt-6 w-full min-w-0 max-w-full">
           {accounts.length === 0 ? (
             <div className="w-full min-w-0">
               <EmptyState
-                title="No savings accounts yet"
-                description="Start saving by creating your first savings account."
-                action={
+                title={
+                  hasFilters
+                    ? 'No accounts match these filters'
+                    : 'No savings accounts yet'
+                }
+                description={
+                  hasFilters
+                    ? 'Try changing or clearing the selected filters.'
+                    : 'Start saving by creating your first savings account.'
+                }
+                action={!hasFilters && (
                   <Button asChild className="w-full sm:w-auto">
                     <Link to={ROUTES.CREATE_SAVINGS}>
                       Create Your First Account
                     </Link>
                   </Button>
-                }
+                )}
               />
             </div>
           ) : (
@@ -94,6 +124,14 @@ export default function SavingsListPage() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="mt-6">
+          <PaginationControls
+            page={pageData.page ?? page}
+            totalPages={pageData.totalPages ?? 0}
+            onPageChange={setPage}
+          />
         </div>
       </div>
     </main>

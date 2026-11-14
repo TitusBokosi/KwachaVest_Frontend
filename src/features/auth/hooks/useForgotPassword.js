@@ -8,7 +8,9 @@ export function useForgotPassword() {
     mutationFn: authApi.forgotPassword,
 
     onSuccess: () => {
-      toast.success('Password reset code sent');
+      toast.success(
+        'If an account exists for that email, a reset code will be sent.',
+      );
     },
 
     onError: () => {
@@ -31,11 +33,12 @@ export function useResetPassword() {
   });
 }
 
-export function useVerifyResetOtp() {
+export function useVerifyPasswordResetOtp() {
   return useMutation({
-    mutationFn: authApi.verifyResetOtp,
-    onError: () => {
-      // Handled globally by api-client.js
+    mutationFn: authApi.verifyPasswordResetOtp,
+
+    onSuccess: () => {
+      toast.success('Code verified. You can now set a new password.');
     },
   });
 }

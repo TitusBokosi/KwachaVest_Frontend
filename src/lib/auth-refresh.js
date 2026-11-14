@@ -66,11 +66,7 @@ export async function bootstrapAuthSession() {
   try {
     await performSilentRefresh();
   } catch {
-    const { accessToken } = useAuthStore.getState();
-
-    if (!accessToken) {
-      useAuthStore.getState().clearAuth();
-    }
+    useAuthStore.getState().clearAuth();
   } finally {
     useAuthStore.getState().finishBootstrap();
   }

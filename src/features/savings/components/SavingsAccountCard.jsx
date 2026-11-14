@@ -2,18 +2,9 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
 
 import { SavingsStatusBadge } from './SavingsStatusBadge';
-import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '@/constants/Routes';
-
-const TYPE_LABELS = {
-  TARGET_BASED: 'Target-based',
-  TIME_BASED: 'Time-based',
-};
 
 function getProgress(account) {
   const now = Date.now();
@@ -38,7 +29,9 @@ function getProgress(account) {
     return { percentage: 0, isComplete: false, rightLabel: '—' };
   }
 
-  const created = new Date(account.createdAt).getTime();
+  const created = new Date(
+    account.timeBasedDetails?.startDate ?? account.createdAt,
+  ).getTime();
   const maturity = new Date(maturityDate).getTime();
   const span = maturity - created;
   const isComplete = now >= maturity;
@@ -55,14 +48,12 @@ function getProgress(account) {
 }
 
 export function SavingsAccountCard({ account }) {
-  const navigate = useNavigate();
   const { percentage, isComplete, rightLabel } = getProgress(account);
 
   return (
-    <div
+    <Card
       key={account.id}
-      className=" w-full cursor-pointer transition-colors hover:border-primary/40 rounded-md"
-      onClick={() => navigate(ROUTES.SAVINGS_DETAIL(account.id))}
+      className="w-full cursor-pointer transition-colors hover:border-primary/40"
     >
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
@@ -88,11 +79,13 @@ export function SavingsAccountCard({ account }) {
 
         {/* Row 2 — progress track, gray by default, blue→green fill */}
 
-        <div
-          className="h-1 rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-[width] duration-300"
-          style={{ width: `${percentage}%` }}
-        />
+        <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-[width] duration-300"
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
       </CardHeader>
-    </div>
+    </Card>
   );
 }

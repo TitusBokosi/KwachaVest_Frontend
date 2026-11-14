@@ -236,7 +236,7 @@ export default function DepositPage() {
               <span className="text-muted-foreground">Amount Credited</span>
               <span className="font-bold text-emerald-600">
                 MWK{' '}
-                {transaction.amount.toLocaleString(undefined, {
+                {Number(transaction.amount).toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}
               </span>
