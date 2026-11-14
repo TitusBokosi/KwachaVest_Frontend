@@ -58,16 +58,6 @@ export default function DashboardHomePage() {
                 {greeting}, {displayName}
               </h1>
             </div>
-
-            <Button asChild className="w-full shrink-0 sm:w-auto">
-              <Link
-                to={ROUTES.CREATE_SAVINGS}
-                className="flex w-fit flex-row items-center justify-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                New savings
-              </Link>
-            </Button>
           </header>
 
           {/* Overview */}
