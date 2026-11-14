@@ -315,7 +315,6 @@ export function CreateSavingsForm({ type: initialType = null }) {
   };
 
   const isFinalStep = step === savingsCreationSteps.length;
-  const progressPercent = (step / savingsCreationSteps.length) * 100;
 
   return (
     <div className="grid w-full min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6">
@@ -326,10 +325,7 @@ export function CreateSavingsForm({ type: initialType = null }) {
       />
 
       <div className="order-2 min-w-0 overflow-hidden xl:order-1">
-        <CardHeader className="gap-1 px-5 pb-4 pt-6 sm:px-7">
-          <p className="text-sm font-medium text-primary">
-            Step {step} of {savingsCreationSteps.length}
-          </p>
+        <CardHeader className="gap-1 px-5 pb-4 pt-6 ">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {currentSection.title}
           </h2>
@@ -338,8 +334,7 @@ export function CreateSavingsForm({ type: initialType = null }) {
           </p>
         </CardHeader>
 
-        <CardContent className="min-w-0 space-y-6 p-5 pt-2 sm:p-7 sm:pt-2 ">
-          {/* keyed so each step animates in as a response to Next/Back */}
+        <CardContent className="min-w-0 space-y-6  pt-2  sm:pt-2 ">
           <div
             key={step}
             className="animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none"
