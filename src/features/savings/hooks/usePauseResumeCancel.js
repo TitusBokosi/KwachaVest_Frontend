@@ -15,19 +15,19 @@ export function usePauseResumeCancel() {
   };
 
   const pause = useMutation({
-    mutationFn: (id) => savingsApi.pauseSavingsAccount(id),
+    mutationFn: (id) => savingsApi.pauseSavings(id),
 
     onSuccess: refreshSavings,
   });
 
   const resume = useMutation({
-    mutationFn: (id) => savingsApi.resumeSavingsAccount(id),
+    mutationFn: (id) => savingsApi.resumeSavings(id),
 
     onSuccess: refreshSavings,
   });
 
   const cancel = useMutation({
-    mutationFn: (id) => savingsApi.cancelSavingsAccount(id),
+    mutationFn: (id) => savingsApi.cancelSavings(id),
 
     onSuccess: refreshSavings,
   });

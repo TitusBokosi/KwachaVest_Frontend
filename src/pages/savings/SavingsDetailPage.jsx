@@ -20,12 +20,28 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 import { SavingsStatusBadge } from '@/features/savings/components/SavingsStatusBadge';
 import { ROUTES } from '@/constants/Routes';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, EllipsisVertical } from 'lucide-react';
 import TransactionItem from '@/features/dashboard/components/Transaction';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export default function SavingsDetailPage() {
   const { id } = useParams();
@@ -40,7 +56,8 @@ export default function SavingsDetailPage() {
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   const accountActions = usePauseResumeCancel();
   const renameAccount = useMutation({
-    mutationFn: (updatedName) => savingsApi.updateSavingsName({ id, name: updatedName }),
+    mutationFn: (updatedName) =>
+      savingsApi.updateSavingsName({ id, name: updatedName }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['savings-account', id] });
       queryClient.invalidateQueries({ queryKey: ['savings-accounts'] });
@@ -134,40 +151,72 @@ export default function SavingsDetailPage() {
           <div className=" flex items-center justify-between w-full ">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold ">{account.name}</h1>
-              {canRename && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setName(account.name);
-                    setIsRenaming((current) => !current);
-                  }}
-                >
-                  {isRenaming ? 'Close rename' : 'Rename'}
-                </Button>
+            </div>
+            <div className="flex items-center gap-2">
+              <SavingsStatusBadge status={account.status} />
+              {(canRename || canCancel) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Account actions"
+                        className="size-9 text-muted-foreground"
+                      />
+                    }
+                  >
+                    <EllipsisVertical />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel>Account actions</DropdownMenuLabel>
+                      {canRename && (
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setName(account.name);
+                            setIsRenaming(true);
+                          }}
+                        >
+                          Rename
+                        </DropdownMenuItem>
+                      )}
+                      {canCancel && (
+                        <>
+                          {account.status === 'ACTIVE' ? (
+                            <DropdownMenuItem
+                              disabled={accountActions.pause.isPending}
+                              onClick={() => accountActions.pause.mutate(id)}
+                            >
+                              Pause account
+                            </DropdownMenuItem>
+                          ) : (
+                            <DropdownMenuItem
+                              disabled={accountActions.resume.isPending}
+                              onClick={() => accountActions.resume.mutate(id)}
+                            >
+                              Resume account
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            variant="destructive"
+                            disabled={
+                              !hasZeroBalance || accountActions.cancel.isPending
+                            }
+                            onClick={() => setIsCancelDialogOpen(true)}
+                          >
+                            Cancel account
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </div>
-            <SavingsStatusBadge status={account.status} />
           </div>
         </CardTitle>
-        {isRenaming && (
-          <form onSubmit={saveName} className="my-4 flex items-end gap-2">
-            <div className="flex-1 space-y-2">
-              <Label htmlFor="savings-name">Account name</Label>
-              <Input
-                id="savings-name"
-                value={name}
-                maxLength={100}
-                onChange={(event) => setName(event.target.value)}
-                required
-              />
-            </div>
-            <Button type="submit" disabled={renameAccount.isPending}>
-              {renameAccount.isPending ? 'Saving...' : 'Save name'}
-            </Button>
-          </form>
-        )}
         <CardContent className="text-center">
           <p>current balance</p>
           <p className="text-4xl font-bold">
@@ -226,33 +275,6 @@ export default function SavingsDetailPage() {
                 <ArrowUpRight className="stroke-2" />
               </Button>
             )}
-            {account.status === 'ACTIVE' && (
-              <Button
-                variant="outline"
-                onClick={() => accountActions.pause.mutate(id)}
-                disabled={accountActions.pause.isPending}
-              >
-                Pause
-              </Button>
-            )}
-            {account.status === 'PAUSED' && (
-              <Button
-                variant="outline"
-                onClick={() => accountActions.resume.mutate(id)}
-                disabled={accountActions.resume.isPending}
-              >
-                Resume
-              </Button>
-            )}
-            {canCancel && (
-              <Button
-                variant="destructive"
-                disabled={!hasZeroBalance}
-                onClick={() => setIsCancelDialogOpen(true)}
-              >
-                Cancel account
-              </Button>
-            )}
           </div>
           {canCancel && !hasZeroBalance && (
             <p className="mt-2 text-sm text-muted-foreground">
@@ -284,13 +306,62 @@ export default function SavingsDetailPage() {
         </CardContent>
       </Card>
 
+      <Dialog
+        open={isRenaming}
+        onOpenChange={(open) => {
+          if (!renameAccount.isPending) {
+            setIsRenaming(open);
+          }
+        }}
+      >
+        <DialogContent
+          className="sm:max-w-md"
+          overlayClassName="bg-black/25 backdrop-blur-sm supports-backdrop-filter:backdrop-blur-sm"
+        >
+          <DialogHeader>
+            <DialogTitle>Rename savings account</DialogTitle>
+            <DialogDescription>
+              Choose a new name for this account.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={saveName} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="savings-name">Account name</Label>
+              <Input
+                id="savings-name"
+                value={name}
+                maxLength={100}
+                onChange={(event) => setName(event.target.value)}
+                required
+                autoFocus
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsRenaming(false)}
+                disabled={renameAccount.isPending}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={renameAccount.isPending}>
+                {renameAccount.isPending ? 'Saving...' : 'Save name'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       <AlertDialog
         open={isCancelDialogOpen}
         onOpenChange={setIsCancelDialogOpen}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="border border-destructive/30 bg-destructive/3 ring-destructive/30">
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel this savings account?</AlertDialogTitle>
+            <AlertDialogTitle className="text-destructive">
+              Cancel this savings account?
+            </AlertDialogTitle>
             <AlertDialogDescription>
               Cancellation is permanent. The account must have a zero balance
               before it can be cancelled.
@@ -299,6 +370,7 @@ export default function SavingsDetailPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Keep account</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() =>
                 accountActions.cancel.mutate(id, {
                   onSuccess: () => setIsCancelDialogOpen(false),
