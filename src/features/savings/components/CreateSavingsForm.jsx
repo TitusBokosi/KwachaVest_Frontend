@@ -98,7 +98,7 @@ function ChoiceCard({ option, selected, onSelect }) {
       <div className="flex items-start justify-between">
         <span
           className={[
-            'flex h-11 w-11 items-center justify-center rounded-xl transition-colors',
+            'flex h-11 w-11 items-center justify-center rounded-full transition-colors',
             selected
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted text-muted-foreground group-hover:text-primary',

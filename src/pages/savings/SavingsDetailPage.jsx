@@ -276,11 +276,6 @@ export default function SavingsDetailPage() {
               </Button>
             )}
           </div>
-          {canCancel && !hasZeroBalance && (
-            <p className="mt-2 text-sm text-muted-foreground">
-              Withdraw the full balance before cancelling this account.
-            </p>
-          )}
         </CardContent>{' '}
       </Card>
 

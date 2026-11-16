@@ -8,7 +8,6 @@ import { getPaginatedData } from '@/lib/pagination';
 import { Button } from '@/components/ui/button';
 
 import { SavingsAccountCard } from '@/features/savings/components/SavingsAccountCard';
-import { SavingsFilters } from '@/features/savings/components/SavingsFilters';
 
 import { useSavingsAccounts } from '@/features/savings/hooks/useSavingsAccounts';
 
@@ -58,13 +57,12 @@ function PageHeader({ showCreate }) {
       </div>
 
       {showCreate && (
-        <Button asChild className="w-full shrink-0 sm:w-auto">
-          <Link
-            to={ROUTES.CREATE_SAVINGS}
-            className="flex w-fit flex-row items-center justify-center gap-2"
-          >
-            <Plus className="h-4 w-4" />
-            Create New Account
+        <Button
+          asChild
+          className="w-fit p-6 shrink-0  self-end-safe rounded-full  "
+        >
+          <Link to={ROUTES.CREATE_SAVINGS} className="w-fit h-fit">
+            <Plus className="h-6 w-6 stroke-4 " />
           </Link>
         </Button>
       )}
@@ -165,21 +163,6 @@ export default function SavingsListPage() {
     <main className="w-full min-w-0 max-w-full overflow-x-hidden">
       <div className="w-full min-w-0 max-w-full space-y-5 py-4 sm:py-6">
         <PageHeader showCreate={!isLoading && !error && accounts.length > 0} />
-
-        <div>
-          <SavingsFilters
-            status={status}
-            type={type}
-            onStatusChange={(value) => {
-              setStatus(value);
-              setPage(1);
-            }}
-            onTypeChange={(value) => {
-              setType(value);
-              setPage(1);
-            }}
-          />
-        </div>
 
         <div className="w-full min-w-0 max-w-full">{renderContent()}</div>
 
