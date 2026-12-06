@@ -49,75 +49,90 @@
 }
 
 :root {
-  /* Light Mode — Banknote Paper background, deep note-green ink, terracotta silo accent */
-  --background: oklch(0.985 0.006 95); /* Warm paper white */
-  --foreground: oklch(0.24 0.035 155); /* Deep note-green, near-black */
-  --card: oklch(0.995 0.004 95); /* Slightly whiter than bg for lift */
-  --card-foreground: oklch(0.24 0.035 155);
-  --popover: oklch(0.995 0.004 95);
-  --popover-foreground: oklch(0.24 0.035 155);
-  --primary: oklch(0.32 0.075 155); /* K1000 note green — brand color */
-  --primary-foreground: oklch(0.98 0.008 95); /* Paper white on green */
-  --secondary: oklch(0.94 0.02 145); /* Soft sage tint for secondary surfaces */
-  --secondary-foreground: oklch(0.28 0.05 155);
-  --muted: oklch(0.95 0.012 100);
-  --muted-foreground: oklch(0.48 0.03 150);
+  /* Light Mode — true neutral surfaces/text; brand color reserved for
+     primary (K1000 note-green) and accent (terracotta) only */
+  --background: oklch(0.985 0 0); /* Neutral near-white */
+  --foreground: oklch(0.145 0 0); /* Neutral near-black */
+  --card: oklch(1 0 0); /* Pure white — slight lift above bg */
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(
+    0.32 0.075 155
+  ); /* K1000 note green — brand color, CTAs only */
+  --primary-foreground: oklch(0.985 0 0); /* Neutral white on green */
+  --secondary: oklch(0.97 0 0); /* Neutral light gray surface */
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0); /* Neutral mid gray */
   --accent: oklch(
     0.58 0.15 48
-  ); /* Terracotta / maize-silo accent — CTAs, highlights */
-  --accent-foreground: oklch(0.99 0.006 90);
+  ); /* Terracotta — sparing use: highlights, secondary CTAs */
+  --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.89 0.018 130);
-  --input: oklch(0.89 0.018 130);
-  --ring: oklch(0.58 0.15 48);
+  --border: oklch(0.922 0 0); /* Neutral gray border */
+  --input: oklch(0.922 0 0);
+  --ring: oklch(
+    0.58 0.15 48
+  ); /* Terracotta focus ring — a "feature" use, not a background */
   --chart-1: oklch(0.32 0.075 155); /* Note green */
   --chart-2: oklch(0.58 0.15 48); /* Terracotta */
   --chart-3: oklch(0.7 0.13 85); /* Maize gold */
   --chart-4: oklch(0.5 0.06 150); /* Mid sage green */
   --chart-5: oklch(0.4 0.09 40); /* Silo brown */
   --radius: 0.625rem;
-  --sidebar: oklch(0.97 0.01 110);
-  --sidebar-foreground: oklch(0.24 0.035 155);
-  --sidebar-primary: oklch(0.32 0.075 155);
-  --sidebar-primary-foreground: oklch(0.98 0.008 95);
-  --sidebar-accent: oklch(0.58 0.15 48);
-  --sidebar-accent-foreground: oklch(0.99 0.006 90);
-  --sidebar-border: oklch(0.89 0.018 130);
+  --sidebar: oklch(
+    0.97 0 0
+  ); /* Neutral — subtle lift from main bg, not tinted */
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(
+    0.32 0.075 155
+  ); /* Green — selected/active nav item */
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(
+    0.94 0 0
+  ); /* Neutral hover state — not terracotta-smeared */
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.58 0.15 48);
 }
 
 .dark {
-  /* Dark Mode — Deep note-green ink as surface, terracotta as the pop color */
-  --background: oklch(0.17 0.025 155); /* Near-black note green */
-  --foreground: oklch(0.95 0.01 95); /* Warm paper white text */
-  --card: oklch(0.21 0.03 155);
-  --card-foreground: oklch(0.95 0.01 95);
-  --popover: oklch(0.21 0.03 155);
-  --popover-foreground: oklch(0.95 0.01 95);
-  --primary: oklch(0.65 0.16 48); /* Terracotta becomes the CTA in dark mode */
-  --primary-foreground: oklch(0.16 0.02 155);
-  --secondary: oklch(0.28 0.035 155);
-  --secondary-foreground: oklch(0.95 0.01 95);
-  --muted: oklch(0.25 0.03 155);
-  --muted-foreground: oklch(0.68 0.03 130);
-  --accent: oklch(0.55 0.1 145); /* Muted maize green accent */
-  --accent-foreground: oklch(0.97 0.008 95);
+  /* Dark Mode — same principle: neutral surfaces, terracotta/green reserved */
+  --background: oklch(0.145 0 0); /* Neutral near-black */
+  --foreground: oklch(0.985 0 0); /* Neutral near-white */
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(
+    0.65 0.16 48
+  ); /* Terracotta — pops better than green on dark neutral */
+  --primary-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.269 0 0); /* Neutral dark gray */
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0); /* Neutral mid-light gray */
+  --accent: oklch(0.55 0.1 145); /* Muted maize green — secondary accent */
+  --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.32 0.03 155);
-  --input: oklch(0.32 0.03 155);
+  --border: oklch(0.32 0 0); /* Neutral gray */
+  --input: oklch(0.32 0 0);
   --ring: oklch(0.65 0.16 48);
   --chart-1: oklch(0.65 0.16 48); /* Terracotta */
   --chart-2: oklch(0.55 0.1 145); /* Maize green */
   --chart-3: oklch(0.75 0.13 85); /* Maize gold */
   --chart-4: oklch(0.6 0.06 150); /* Sage */
   --chart-5: oklch(0.5 0.09 40); /* Silo brown */
-  --sidebar: oklch(0.15 0.022 155);
-  --sidebar-foreground: oklch(0.95 0.01 95);
-  --sidebar-primary: oklch(0.65 0.16 48);
-  --sidebar-primary-foreground: oklch(0.16 0.02 155);
-  --sidebar-accent: oklch(0.28 0.035 155);
-  --sidebar-accent-foreground: oklch(0.95 0.01 95);
-  --sidebar-border: oklch(0.32 0.03 155);
+  --sidebar: oklch(0.205 0 0); /* Neutral, subtle lift from main bg */
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(
+    0.65 0.16 48
+  ); /* Terracotta — selected/active nav item */
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-accent: oklch(0.269 0 0); /* Neutral hover state */
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.32 0 0);
   --sidebar-ring: oklch(0.65 0.16 48);
 }
 button {
