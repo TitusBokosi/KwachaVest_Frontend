@@ -6,6 +6,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { Button } from '@/components/ui/button';
 
 import { SavingsAccountCard } from '@/features/savings/components/SavingsAccountCard';
+import { ChevronRight } from 'lucide-react';
 
 export function Savings({ isLoading, isError, savingsAccounts }) {
   if (isError) {
@@ -18,8 +19,13 @@ export function Savings({ isLoading, isError, savingsAccounts }) {
   return (
     <div className="mt-10 flex flex-col gap-4 w-full">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-2xl font-bold mb-8">Your Accounts</h3>
-        {hasMoreAccounts && <Link to="/dashboard/savings">See more</Link>}
+        <h3 className="text-2xl font-bold ">Your Accounts</h3>
+        {hasMoreAccounts && (
+          <Link to="/dashboard/savings">
+            {' '}
+            <ChevronRight></ChevronRight>
+          </Link>
+        )}
       </div>
 
       {isLoading ? (
@@ -33,9 +39,12 @@ export function Savings({ isLoading, isError, savingsAccounts }) {
         <ul className="flex flex-col gap-6 ">
           {previewAccounts.map((account) => (
             <li className="flex flex-col gap-4" key={account.id}>
-              <div className="">
+              <Link
+                to={`/dashboard/savings/${account.id}`}
+                className=" transition-transform duration-200 hover:scale-101"
+              >
                 <SavingsAccountCard key={account.id} account={account} />
-              </div>
+              </Link>
               {previewAccounts.length -
                 previewAccounts.findIndex((a) => a.id === account.id) !=
                 1 && <div className="h-0.5 rounded-full bg-background"></div>}

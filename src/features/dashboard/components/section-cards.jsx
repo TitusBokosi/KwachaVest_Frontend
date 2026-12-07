@@ -13,7 +13,7 @@ import { PiggyBank, PlusIcon } from 'lucide-react';
 import { ROUTES } from '../../../constants/Routes';
 import { Link } from 'react-router-dom';
 
-import { Button } from '@base-ui/react';
+import { Button } from '@/components/ui/button';
 
 export function SectionCards({
   isLoading,
@@ -46,9 +46,7 @@ export function SectionCards({
       <div className="flex text-center flex-col items-center gap-4">
         {hasAccounts ? (
           <div className="p-4   w-full    flex flex-col">
-            <CardDescription className="mb-3">
-              Total Savings Balance
-            </CardDescription>
+            <p>Balance</p>
             <div className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
               MWK {Number(totalBalance).toLocaleString()}
             </div>
@@ -72,8 +70,8 @@ export function SectionCards({
               </p>
               <div className="flex justify-center mt-6">
                 <Link to={ROUTES.CREATE_SAVINGS}>
-                  <Button className="bg-ring rounded-md font-bold p-2 w-fit flex items-center gap-2">
-                    Create a savings account
+                  <Button className="bg-primary  rounded-md font-bold p-2 w-fit flex items-center gap-2">
+                    Create account
                   </Button>
                 </Link>
               </div>
@@ -84,7 +82,7 @@ export function SectionCards({
 
       {hasAccounts && (
         <Link to={ROUTES.CREATE_SAVINGS} className="self-center">
-          <Button className="bg-ring text-white rounded-md font-bold p-2 px-4 w-fit mx-4 mt-4 flex items-center gap-2">
+          <Button className="bg-primary text-white rounded-md font-bold p-2 px-4 w-fit mx-4 mt-4 flex items-center gap-2">
             <PlusIcon className="size-4 stroke-4  " />
             Add account
           </Button>

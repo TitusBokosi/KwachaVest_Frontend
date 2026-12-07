@@ -5,7 +5,7 @@ function TransactionItem({ transaction }) {
   const isDeposit = transaction.type === 'DEPOSIT';
 
   return (
-    <div className="block transition-colors hover:bg-muted/50">
+    <div className="block  hover:scale-110 transition-transform duration-300">
       <div className="flex items-center justify-between gap-3  py-3 ">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -17,7 +17,7 @@ function TransactionItem({ transaction }) {
           </div>
 
           <div className="min-w-0">
-            <p className="truncate">{transaction.type?.replaceAll('_', ' ')}</p>
+            <p className="truncate">{isDeposit ? 'Deposit' : 'Withdrawal'}</p>
 
             <p className="truncate text-sm text-muted-foreground">
               {transaction.savingsAccount?.name || 'Savings Account'}

@@ -50,7 +50,11 @@
 
 :root {
   /* Light Mode — true neutral surfaces/text; brand color reserved for
-     primary (K1000 note-green) and accent (terracotta) only */
+     primary (K1000 note-green) and accent (terracotta) only.
+     --brand-green is the ONE shared bright green, identical in both modes. */
+  --brand-green: oklch(
+    0.74 0.19 150
+  ); /* Bright, light green — legible on black or white */
   --background: oklch(0.985 0 0); /* Neutral near-white */
   --foreground: oklch(0.145 0 0); /* Neutral near-black */
   --card: oklch(1 0 0); /* Pure white — slight lift above bg */
@@ -59,7 +63,7 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(
     0.32 0.075 155
-  ); /* K1000 note green — brand color, CTAs only */
+  ); /* K1000 note green — brand button color, unchanged */
   --primary-foreground: oklch(0.985 0 0); /* Neutral white on green */
   --secondary: oklch(0.97 0 0); /* Neutral light gray surface */
   --secondary-foreground: oklch(0.205 0 0);
@@ -72,13 +76,15 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0); /* Neutral gray border */
   --input: oklch(0.922 0 0);
-  --ring: oklch(
-    0.58 0.15 48
-  ); /* Terracotta focus ring — a "feature" use, not a background */
-  --chart-1: oklch(0.32 0.075 155); /* Note green */
+  --ring: oklch(0.58 0.15 48); /* Terracotta focus ring */
+  --chart-1: var(
+    --brand-green
+  ); /* Was the near-black note green — now the one bright green */
   --chart-2: oklch(0.58 0.15 48); /* Terracotta */
   --chart-3: oklch(0.7 0.13 85); /* Maize gold */
-  --chart-4: oklch(0.5 0.06 150); /* Mid sage green */
+  --chart-4: oklch(
+    0.5 0.06 150
+  ); /* Mid sage — distinct supporting tone, not "the" green */
   --chart-5: oklch(0.4 0.09 40); /* Silo brown */
   --radius: 0.625rem;
   --sidebar: oklch(
@@ -89,16 +95,17 @@
     0.32 0.075 155
   ); /* Green — selected/active nav item */
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(
-    0.94 0 0
-  ); /* Neutral hover state — not terracotta-smeared */
+  --sidebar-accent: oklch(0.94 0 0); /* Neutral hover state */
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.58 0.15 48);
 }
 
 .dark {
-  /* Dark Mode — same principle: neutral surfaces, terracotta/green reserved */
+  /* Dark Mode — same neutral-surface principle. --brand-green is the exact
+     same value as light mode (defined once in :root, inherited here) — this
+     is the one place in the whole theme where a color is NOT re-tuned per
+     mode, since a single bright green is already legible on a dark surface. */
   --background: oklch(0.145 0 0); /* Neutral near-black */
   --foreground: oklch(0.985 0 0); /* Neutral near-white */
   --card: oklch(0.205 0 0);
@@ -113,22 +120,30 @@
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0); /* Neutral mid-light gray */
-  --accent: oklch(0.55 0.1 145); /* Muted maize green — secondary accent */
-  --accent-foreground: oklch(0.985 0 0);
+  --accent: var(
+    --brand-green
+  ); /* Was a separately-tuned muted green — now the same shared green */
+  --accent-foreground: oklch(
+    0.145 0 0
+  ); /* Dark text on the bright green for contrast */
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(0.32 0 0); /* Neutral gray */
   --input: oklch(0.32 0 0);
   --ring: oklch(0.65 0.16 48);
-  --chart-1: oklch(0.65 0.16 48); /* Terracotta */
-  --chart-2: oklch(0.55 0.1 145); /* Maize green */
+  --chart-1: var(
+    --brand-green
+  ); /* Same bright green as light mode — no re-tuning */
+  --chart-2: oklch(0.65 0.16 48); /* Terracotta */
   --chart-3: oklch(0.75 0.13 85); /* Maize gold */
-  --chart-4: oklch(0.6 0.06 150); /* Sage */
+  --chart-4: oklch(
+    0.6 0.06 150
+  ); /* Sage — distinct supporting tone, not "the" green */
   --chart-5: oklch(0.5 0.09 40); /* Silo brown */
   --sidebar: oklch(0.205 0 0); /* Neutral, subtle lift from main bg */
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(
-    0.65 0.16 48
-  ); /* Terracotta — selected/active nav item */
+  --sidebar-primary: var(
+    --brand-green
+  ); /* Same shared green — selected/active nav item */
   --sidebar-primary-foreground: oklch(0.145 0 0);
   --sidebar-accent: oklch(0.269 0 0); /* Neutral hover state */
   --sidebar-accent-foreground: oklch(0.985 0 0);

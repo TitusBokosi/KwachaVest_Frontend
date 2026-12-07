@@ -44,9 +44,6 @@ import ChangePasswordPage from '@/pages/account/ChangePasswordPage';
 import SessionsPage from '@/pages/account/SessionsPage';
 
 export const router = createBrowserRouter([
-  // ---------------------------------------------------------------------------
-  // Public routes
-  // ---------------------------------------------------------------------------
   {
     element: <AuthLayout />,
     children: [

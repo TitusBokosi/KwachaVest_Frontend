@@ -5,6 +5,7 @@ import { getPaginatedData } from '@/lib/pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useTransactions } from '@/features/transactions/hooks/useTransactions';
 import TransactionItem from './Transaction';
+import { ChevronRight } from 'lucide-react';
 
 export function Activity() {
   const { data, isLoading, isError } = useTransactions();
@@ -20,7 +21,9 @@ export function Activity() {
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-2xl font-bold">Activity</h3>
 
-        <Link to="/dashboard/transactions">View all</Link>
+        <Link to="/dashboard/transactions">
+          <ChevronRight></ChevronRight>
+        </Link>
       </div>
 
       {isLoading ? (
