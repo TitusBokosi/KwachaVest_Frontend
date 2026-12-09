@@ -10,7 +10,7 @@ import { ChevronRight } from 'lucide-react';
 export function Activity() {
   const { data, isLoading, isError } = useTransactions();
 
-  const transactions = getPaginatedData(data).items.slice(0, 10);
+  const transactions = getPaginatedData(data).items.slice(0, 5);
 
   if (isError) {
     return null;
@@ -38,20 +38,18 @@ export function Activity() {
         </Card>
       ) : (
         <div>
-          <CardContent className="p-0">
-            <div className="divide-y">
-              {transactions.map((transaction) => {
-                return (
-                  <Link
-                    key={transaction.id}
-                    to={`/dashboard/transactions/${transaction.id}`}
-                  >
-                    <TransactionItem transaction={transaction} />
-                  </Link>
-                );
-              })}
-            </div>
-          </CardContent>
+          <div className="">
+            {transactions.map((transaction) => {
+              return (
+                <Link
+                  key={transaction.id}
+                  to={`/dashboard/transactions/${transaction.id}`}
+                >
+                  <TransactionItem transaction={transaction} />
+                </Link>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

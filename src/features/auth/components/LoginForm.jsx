@@ -73,19 +73,19 @@ export function LoginForm({ className, ...props }) {
 
         <CardContent>
           {sessionExpired && (
-            <p className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
+            <p className="mb-4  text-sm text-amber-900 dark:text-amber-100">
               Your session has expired. Please sign in again.
             </p>
           )}
 
           {location.state?.registrationSuccess && (
-            <p className="mb-4 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-200">
+            <p className="mb-4  text-sm text-emerald-800 dark:text-emerald-200">
               Your email is verified. Sign in to continue.
             </p>
           )}
 
           {location.state?.verificationRequired && (
-            <p className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
+            <p className="mb-4  text-sm text-amber-900 dark:text-amber-100">
               Verify your email before signing in.{' '}
               <button
                 type="button"
@@ -103,9 +103,7 @@ export function LoginForm({ className, ...props }) {
           )}
 
           {errors.root && (
-            <p className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {errors.root.message}
-            </p>
+            <p className="mb-4   text-destructive">{errors.root.message}</p>
           )}
 
           {verificationRequired && (

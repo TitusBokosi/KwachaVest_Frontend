@@ -139,7 +139,7 @@ export default function SavingsListPage() {
     }
 
     return (
-      <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4 ">
         {accounts.map((account, index) => (
           <Link
             key={account.id}

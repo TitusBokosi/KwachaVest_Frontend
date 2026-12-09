@@ -103,7 +103,7 @@ export default function AdminDashboardPage() {
 
           <CardContent>
             <Button asChild className="w-full sm:w-auto">
-              <Link to="/dashboard/admin/audit-logs">View Audit Logs</Link>
+              <Link to="/dashboard/admin/logs">View Audit Logs</Link>
             </Button>
           </CardContent>
         </Card>

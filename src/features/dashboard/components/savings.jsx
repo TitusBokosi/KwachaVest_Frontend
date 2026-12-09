@@ -38,7 +38,7 @@ export function Savings({ isLoading, isError, savingsAccounts }) {
       ) : (
         <ul className="flex flex-col gap-6 ">
           {previewAccounts.map((account) => (
-            <li className="flex flex-col gap-4" key={account.id}>
+            <li className="flex flex-col gap" key={account.id}>
               <Link
                 to={`/dashboard/savings/${account.id}`}
                 className=" transition-transform duration-200 hover:scale-101"

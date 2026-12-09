@@ -42,9 +42,7 @@ export default function TransactionsPage() {
   });
   const pageData = getPaginatedData(data);
   const transactions = pageData.items;
-  const hasFilters = Boolean(
-    type || status || savingsAccountId || from || to,
-  );
+  const hasFilters = Boolean(type || status || savingsAccountId || from || to);
 
   const filters = (
     <div className="flex flex-wrap gap-3">
@@ -164,17 +162,23 @@ export default function TransactionsPage() {
 
         {filters}
         <EmptyState
-          title={hasFilters ? 'No transactions match these filters' : 'No transactions yet'}
+          title={
+            hasFilters
+              ? 'No transactions match these filters'
+              : 'No transactions yet'
+          }
           description={
             hasFilters
               ? 'Try changing or clearing the selected filters.'
               : 'Your savings transactions will appear here once you start using your accounts.'
           }
-          action={!hasFilters && (
-            <Button asChild>
-              <Link to="/dashboard/savings">View Savings Accounts</Link>
-            </Button>
-          )}
+          action={
+            !hasFilters && (
+              <Button asChild>
+                <Link to="/dashboard/savings">View Savings Accounts</Link>
+              </Button>
+            )
+          }
         />
         <PaginationControls
           page={pageData.page ?? page}
