@@ -143,7 +143,8 @@ export function ChartAreaInteractive() {
 
   React.useEffect(() => {
     if (isMobile) {
-      setTimeRange("7d")
+      const timer = window.setTimeout(() => setTimeRange("7d"), 0)
+      return () => window.clearTimeout(timer)
     }
   }, [isMobile])
 

@@ -14,7 +14,7 @@ export function handleSessionExpired() {
   try {
     queryClient.cancelQueries();
     queryClient.clear();
-  } catch (_) {
+  } catch {
     queryClient.removeQueries();
   }
 

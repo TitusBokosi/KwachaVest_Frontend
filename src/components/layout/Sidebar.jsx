@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   CreditCard,
   User,
-  Settings,
   ShieldCheck,
 } from 'lucide-react';
 

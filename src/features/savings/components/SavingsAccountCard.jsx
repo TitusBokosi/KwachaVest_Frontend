@@ -1,4 +1,4 @@
-import { Card, CardTitle } from '@/components/ui/card';
+import { CardTitle } from '@/components/ui/card';
 import { SavingsStatusBadge } from './SavingsStatusBadge';
 
 function getProgress(account) {

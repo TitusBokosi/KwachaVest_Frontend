@@ -73,14 +73,10 @@ export default function SavingsDetailPage() {
     target !== undefined &&
     target !== null &&
     Number(account?.balance ?? 0) >= Number(target);
-  const isMaturityReached =
-    maturityDate && new Date(maturityDate).getTime() <= Date.now();
+  const isMaturityReached = timeRemaining?.days === 0;
 
   useEffect(() => {
-    if (!maturityDate) {
-      setTimeRemaining(null);
-      return;
-    }
+    if (!maturityDate) return;
 
     const calculateTimeRemaining = () => {
       const now = new Date().getTime();

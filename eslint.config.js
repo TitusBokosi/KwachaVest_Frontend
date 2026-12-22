@@ -17,5 +17,30 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      'react-refresh/only-export-components': [
+        'error',
+        {
+          allowConstantExport: true,
+          allowExportNames: [
+            'useSidebar',
+            'useToast',
+            'toast',
+            'reducer',
+            'schema',
+            'isEarlyWithdrawal',
+            'calculateWithdrawal',
+            'EARLY_FLEXIBLE_WITHDRAWAL_PENALTY_PERCENTAGE',
+            'savingsCreationSteps',
+            'badgeVariants',
+            'buttonVariants',
+            'tabsListVariants',
+            'toggleVariants',
+            'createToastManager',
+            'useToastManager',
+          ],
+        },
+      ],
+    },
   },
 ])

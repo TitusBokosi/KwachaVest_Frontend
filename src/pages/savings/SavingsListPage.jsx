@@ -59,7 +59,7 @@ function PageHeader({ showCreate }) {
       {showCreate && (
         <Button
           asChild
-          className="w-fit p-6 shrink-0  self-end-safe rounded-full  "
+          className="w-30 p-6 shrink-0  self-end-safe  rounded-2xl  "
         >
           <Link to={ROUTES.CREATE_SAVINGS} className="w-fit h-fit">
             <Plus className="h-6 w-6 stroke-4 " />
@@ -71,8 +71,8 @@ function PageHeader({ showCreate }) {
 }
 
 export default function SavingsListPage() {
-  const [status, setStatus] = useState('ALL');
-  const [type, setType] = useState('ALL');
+  const status = 'ALL';
+  const type = 'ALL';
   const [page, setPage] = useState(1);
 
   const { data, isLoading, error, refetch } = useSavingsAccounts({

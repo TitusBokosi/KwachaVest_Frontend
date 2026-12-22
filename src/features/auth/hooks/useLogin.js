@@ -18,7 +18,7 @@ export function useLogin() {
       try {
         queryClient.cancelQueries();
         queryClient.clear();
-      } catch (_) {
+      } catch {
         queryClient.removeQueries();
       }
 

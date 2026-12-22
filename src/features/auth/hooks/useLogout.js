@@ -19,7 +19,7 @@ export function useLogout() {
       try {
         queryClient.cancelQueries();
         queryClient.clear();
-      } catch (_) {
+      } catch {
         // ignore if clear isn't available for some versions
         queryClient.removeQueries();
       }

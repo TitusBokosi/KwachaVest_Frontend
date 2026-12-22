@@ -1,9 +1,7 @@
 // savings.jsx
 
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-
-import { Button } from '@/components/ui/button';
 
 import { SavingsAccountCard } from '@/features/savings/components/SavingsAccountCard';
 import { ChevronRight } from 'lucide-react';

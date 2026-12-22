@@ -41,7 +41,6 @@ export default function WithdrawPage() {
     let timer;
 
     if (isPolling) {
-      setPollTimeout(false);
       timer = setTimeout(() => {
         setIsPolling(false);
         setPollTimeout(true);
@@ -55,7 +54,7 @@ export default function WithdrawPage() {
     if (!polledTx) return;
 
     if (polledTx.status === 'SUCCESS') {
-      setIsPolling(false);
+      setTimeout(() => setIsPolling(false), 0);
       queryClient.invalidateQueries({ queryKey: ['savings-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['savings-account', id] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
@@ -63,7 +62,7 @@ export default function WithdrawPage() {
     }
 
     if (polledTx.status === 'FAILED') {
-      setIsPolling(false);
+      setTimeout(() => setIsPolling(false), 0);
     }
   }, [polledTx, id, queryClient]);
 

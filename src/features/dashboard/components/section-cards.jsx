@@ -3,24 +3,20 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardFooter,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import piggyBank from '@/features/dashboard/assets/piggyBank.jpeg';
 import { PiggyBank, PlusIcon } from 'lucide-react';
 
 import { ROUTES } from '../../../constants/Routes';
 import { Link } from 'react-router-dom';
-
 import { Button } from '@/components/ui/button';
+
 
 export function SectionCards({
   isLoading,
   isError,
   totalBalance,
   savingsAccounts,
-  onRetry,
 }) {
   const hasAccounts = (savingsAccounts?.length ?? 0) > 0;
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSavedPaymentMethods } from '../hooks/useSavedPaymentMethods';
 import { useInitiateDeposit } from '../hooks/useInitiateDeposit';
@@ -28,7 +28,6 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(depositSchema),
@@ -39,7 +38,7 @@ export function DepositForm({ savingsAccountId, onSuccess }) {
     },
   });
 
-  const selectedProvider = watch('provider');
+  const selectedProvider = useWatch({ control, name: 'provider' });
 
   // Pre-fill phone number if a verified saved payment method matches the selected provider
   useEffect(() => {

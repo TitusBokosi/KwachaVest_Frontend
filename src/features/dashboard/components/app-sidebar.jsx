@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { NavLink } from 'react-router-dom';
 
 import { NavSecondary } from '@/features/dashboard/components/nav-secondary';
@@ -22,7 +21,6 @@ import {
   LayoutDashboardIcon,
   WalletIcon,
   ArrowLeftRightIcon,
-  CreditCardIcon,
   CircleHelpIcon,
   Settings2Icon,
   ShieldIcon,
